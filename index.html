@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI 模型聚合售卖平台 · V1 计划书（可交互）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0f172a; --bg2:#1e293b; --side:#111827; --side2:#1f2937;
+  --card:#ffffff; --muted:#64748b; --line:#e2e8f0; --text:#0f172a;
+  --brand:#4f46e5; --brand2:#6366f1; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --chip:#eef2ff; --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--text);background:#f1f5f9;line-height:1.6}
+a{color:var(--brand);text-decoration:none}
+.layout{display:flex;min-height:100vh}
+/* Sidebar */
+.side{width:264px;flex:0 0 264px;background:linear-gradient(180deg,#0b1220,#111827);color:#cbd5e1;position:sticky;top:0;height:100vh;overflow-y:auto;padding:0 0 24px}
+.brand{padding:20px 20px 14px;border-bottom:1px solid #1f2937}
+.brand h1{font-size:15px;margin:0;color:#fff;font-weight:700;letter-spacing:.2px}
+.brand p{margin:4px 0 0;font-size:12px;color:#94a3b8}
+.navgroup{padding:12px 12px 0}
+.navgroup h4{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#64748b;margin:12px 10px 6px}
+.nav a{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;color:#cbd5e1;font-size:13.5px;cursor:pointer;margin:1px 0}
+.nav a .ic{width:18px;text-align:center;opacity:.9}
+.nav a:hover{background:#1f2937;color:#fff}
+.nav a.active{background:var(--brand);color:#fff;box-shadow:var(--shadow)}
+.side .tag{font-size:10px;background:#1f2937;color:#93c5fd;border-radius:6px;padding:1px 6px;margin-left:auto}
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:14px}
+.topbar .role{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.topbar select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;background:#fff}
+.content{padding:28px;max-width:1120px;width:100%;margin:0 auto}
+h2.sec{font-size:22px;margin:0 0 4px;font-weight:750}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px;margin:0 0 18px}
+.card h3{margin:0 0 10px;font-size:16px}
+.card h4{margin:16px 0 8px;font-size:14px;color:#334155}
+.grid{display:grid;gap:14px}
+.grid.c2{grid-template-columns:repeat(2,1fr)}
+.grid.c3{grid-template-columns:repeat(3,1fr)}
+.grid.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr}}
+.kpi{background:linear-gradient(135deg,#eef2ff,#f8fafc);border:1px solid #e0e7ff;border-radius:12px;padding:16px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-size:24px;font-weight:750;margin-top:4px}
+.kpi .d{font-size:12px;margin-top:4px}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+ul.clean{margin:6px 0;padding-left:20px}
+ul.clean li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;background:#f8fafc}
+tr:hover td{background:#fafbff}
+.badge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600}
+.b-green{background:#dcfce7;color:#166534}
+.b-red{background:#fee2e2;color:#991b1b}
+.b-gray{background:#f1f5f9;color:#475569}
+.b-amber{background:#fef3c7;color:#92400e}
+.b-blue{background:#dbeafe;color:#1e40af}
+.b-purple{background:#ede9fe;color:#5b21b6}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--text);padding:7px 13px;border-radius:9px;font-size:13px;cursor:pointer;transition:.12s}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:#4338ca}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{background:#fff;border-color:#fecaca;color:var(--danger)}
+.btn.danger:hover{background:#fef2f2}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .spacer{flex:1}
+input,select,textarea{font-family:inherit}
+.inp{padding:8px 11px;border:1px solid var(--line);border-radius:9px;font-size:13.5px;background:#fff;width:100%}
+.inp:focus{outline:none;border-color:var(--brand2);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:#334155;margin-bottom:5px;font-weight:600}
+.field .err{color:var(--danger);font-size:12px;margin-top:4px;display:none}
+.field.invalid .inp{border-color:var(--danger)}
+.field.invalid .err{display:block}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+/* Modal */
+.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.mask.show{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;display:flex;flex-direction:column}
+.modal .mh{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center}
+.modal .mh h3{margin:0;font-size:16px}
+.modal .mh .x{margin-left:auto;cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+.modal .mb{padding:20px 22px;overflow-y:auto}
+.modal .mf{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+/* Toast */
+.toasts{position:fixed;top:16px;right:16px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{background:#111827;color:#fff;padding:11px 16px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:slideIn .2s ease;max-width:340px}
+.toast.ok{background:#065f46}.toast.err{background:#991b1b}.toast.info{background:#1e3a8a}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:none;background:none;padding:9px 14px;font-size:13.5px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+/* code / schema */
+pre{background:#0b1220;color:#e2e8f0;border-radius:12px;padding:16px;overflow:auto;font-size:12.5px;line-height:1.55;font-family:"SF Mono",Menlo,Consolas,monospace}
+code.inline{background:#eef2ff;color:#4338ca;padding:1px 6px;border-radius:6px;font-size:12.5px;font-family:"SF Mono",Menlo,monospace}
+.note{border-left:3px solid var(--brand);background:#f8faff;padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13.5px}
+.note.warn{border-color:var(--warn);background:#fffbeb}
+.note.danger{border-color:var(--danger);background:#fef2f2}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.flow .step{background:#eef2ff;border:1px solid #e0e7ff;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;color:#4338ca}
+.flow .arr{color:#94a3b8;font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.pillrow{display:flex;gap:6px;flex-wrap:wrap}
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.yes{color:var(--ok);font-weight:700}.no{color:#cbd5e1}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.timeline .ev{position:relative;margin-bottom:14px}
+.timeline .ev::before{content:"";position:absolute;left:-20px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--brand);border:2px solid #fff;box-shadow:0 0 0 2px var(--brand)}
+.timeline .ev.done::before{background:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.hidden{display:none!important}
+.right{text-align:right}
+.center{text-align:center}
+.mono{font-family:"SF Mono",Menlo,monospace;font-size:12.5px}
+.tag-inline{font-size:10.5px;background:#eef2ff;color:#4338ca;border-radius:5px;padding:1px 6px;margin-left:6px}
+/* ===== 模块八：交互式前端原型 ===== */
+.fe-switch{display:inline-flex;background:#eef2ff;border:1px solid #e0e7ff;border-radius:12px;padding:4px;gap:4px;margin-bottom:16px}
+.fe-switch button{border:none;background:none;padding:8px 18px;border-radius:9px;font-size:13.5px;font-weight:600;color:#4338ca;cursor:pointer;display:flex;align-items:center;gap:7px;transition:.12s}
+.fe-switch button.active{background:#fff;color:var(--brand);box-shadow:var(--shadow)}
+.fe-app{border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 30px rgba(15,23,42,.10);background:#f8fafc}
+.fe-app .fe-browserbar{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#e2e8f0;border-bottom:1px solid #cbd5e1}
+.fe-app .fe-dots{display:flex;gap:6px}
+.fe-app .fe-dots i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.fe-app .fe-dots i:nth-child(1){background:#f87171}.fe-app .fe-dots i:nth-child(2){background:#fbbf24}.fe-app .fe-dots i:nth-child(3){background:#34d399}
+.fe-app .fe-url{flex:1;background:#fff;border-radius:7px;padding:5px 12px;font-size:12px;color:#64748b;font-family:"SF Mono",Menlo,monospace}
+.fe-body{display:flex;min-height:560px}
+.fe-side{width:210px;flex:0 0 210px;background:#0b1220;color:#cbd5e1;padding:14px 10px;display:flex;flex-direction:column}
+.fe-side.light{background:#fff;border-right:1px solid var(--line);color:#334155}
+.fe-logo{font-size:14px;font-weight:750;color:#fff;padding:6px 10px 12px;border-bottom:1px solid #1f2937;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.fe-side.light .fe-logo{color:#0f172a;border-color:var(--line)}
+.fe-nav a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:9px;font-size:13px;cursor:pointer;color:inherit;margin:2px 0}
+.fe-nav a .ic{width:18px;text-align:center}
+.fe-nav a:hover{background:rgba(148,163,184,.15)}
+.fe-side.light .fe-nav a:hover{background:#f1f5f9}
+.fe-nav a.on{background:var(--brand);color:#fff;font-weight:600}
+.fe-side.light .fe-nav a.on{background:var(--brand);color:#fff}
+.fe-nav .badge-dot{margin-left:auto;background:#ef4444;color:#fff;font-size:10px;border-radius:999px;padding:0 6px;font-weight:700}
+.fe-main{flex:1;min-width:0;display:flex;flex-direction:column;background:#f1f5f9}
+.fe-top{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:12px}
+.fe-top .fe-h{font-size:15px;font-weight:700}
+.fe-top .fe-user{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.fe-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.fe-content{padding:20px;overflow-y:auto;flex:1}
+.fe-content .card{margin-bottom:16px}
+.fe-hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border-radius:14px;padding:22px;margin-bottom:16px}
+.fe-hero h3{margin:0 0 6px;color:#fff;font-size:19px}
+.fe-hero p{margin:0;opacity:.9;font-size:13.5px}
+.fe-modelcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;cursor:pointer;transition:.12s}
+.fe-modelcard:hover{border-color:#c7d2fe;box-shadow:0 4px 14px rgba(79,70,229,.12);transform:translateY(-1px)}
+.fe-loginwrap{display:flex;align-items:center;justify-content:center;min-height:520px;background:linear-gradient(135deg,#eef2ff,#f8fafc);width:100%}
+.fe-loginbox{background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.12);padding:32px;width:360px}
+.fe-loginbox h3{margin:0 0 4px;font-size:20px}
+.fe-statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.fe-statgrid{grid-template-columns:repeat(2,1fr)}.fe-side{width:64px;flex:0 0 64px}.fe-nav a span:not(.ic){display:none}.fe-logo span:not(.ic){display:none}}
+/* 客服消息 / 会话气泡 */
+.msg-thread{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;padding:6px 2px 12px}
+.msg{display:flex;flex-direction:column;max-width:78%}
+.msg .msg-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+.msg .msg-bubble{padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.msg.user{align-self:flex-start;align-items:flex-start}
+.msg.user .msg-bubble{background:#f1f5f9;color:#0f172a;border-bottom-left-radius:4px}
+.msg.staff{align-self:flex-end;align-items:flex-end}
+.msg.staff .msg-bubble{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border-bottom-right-radius:4px}
+.msg-compose{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.msg-unhandled{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">
+      <h1>AI 模型聚合售卖平台</h1>
+      <p>V1 计划书 · 可交互原型</p>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <strong id="crumb" style="font-size:14px"></strong>
+      <div class="role">
+        <span>当前视角</span>
+        <select id="roleSel">
+          <option value="super_admin">超级管理员</option>
+          <option value="admin">运营管理员</option>
+          <option value="finance">财务(finance)</option>
+          <option value="support">客服(support)</option>
+          <option value="user">普通用户</option>
+        </select>
+        <button class="btn sm" id="resetBtn" title="重置所有演示数据">重置数据</button>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toasts" id="toasts"></div>
+<script>
+"use strict";
+/* =========================================================
+   AI 模型聚合售卖平台 · V1 可交互计划书
+   单文件原型：数据层(localStorage) + 通用组件 + 章节渲染
+   ========================================================= */
+
+/* ---------- 通用工具 ---------- */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const uid = (p='id') => p + '_' + Math.random().toString(36).slice(2,8);
+const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const todayStr = () => new Date().toISOString().slice(0,10);
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+// 金额：内部用「微单位」整数（1 USD = 1_000_000 微）
+const MICRO = 1_000_000;
+const usd = micro => '$' + (micro/MICRO).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
+const parseUsdToMicro = v => Math.round(parseFloat(v) * MICRO);
+
+/* ---------- Toast ---------- */
+function toast(msg, type='ok'){
+  const box = $('#toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='.3s'; setTimeout(()=>t.remove(),300); }, 2600);
+}
+
+/* ---------- Modal ---------- */
+function openModal({title, body, okText='确定', onOk, okClass='primary', wide=false}){
+  const mask = $('#mask'), modal = $('#modal');
+  modal.style.maxWidth = wide ? '760px' : '560px';
+  modal.innerHTML = '';
+  const mh = document.createElement('div'); mh.className='mh';
+  mh.innerHTML = `<h3>${esc(title)}</h3><span class="x">&times;</span>`;
+  const mb = document.createElement('div'); mb.className='mb';
+  if(typeof body === 'string') mb.innerHTML = body; else mb.appendChild(body);
+  const mf = document.createElement('div'); mf.className='mf';
+  const cancel = document.createElement('button'); cancel.className='btn'; cancel.textContent='取消';
+  const ok = document.createElement('button'); ok.className='btn '+okClass; ok.textContent=okText;
+  mf.append(cancel, ok);
+  modal.append(mh, mb, mf);
+  const close = ()=> mask.classList.remove('show');
+  mh.querySelector('.x').onclick = close;
+  cancel.onclick = close;
+  ok.onclick = ()=>{ if(!onOk || onOk(mb) !== false) close(); };
+  mask.classList.add('show');
+  return { close, body: mb };
+}
+$('#mask').addEventListener('click', e=>{ if(e.target.id==='mask') $('#mask').classList.remove('show'); });
+
+/* ---------- 表单校验 ---------- */
+// rules: [{name, label, value, rules:[fn->true|errMsg]}]  用于收集与校验
+function field(name, label, inputHtml, hint=''){
+  return `<div class="field" data-field="${name}">
+    <label>${esc(label)}</label>${inputHtml}
+    ${hint?`<div class="hint">${hint}</div>`:''}
+    <div class="err"></div></div>`;
+}
+function validate(root, defs){
+  let ok = true; const data = {};
+  defs.forEach(d=>{
+    const wrap = root.querySelector(`[data-field="${d.name}"]`);
+    const input = wrap.querySelector('.inp');
+    const val = input ? input.value.trim() : '';
+    data[d.name] = val;
+    wrap.classList.remove('invalid');
+    for(const rule of (d.rules||[])){
+      const r = rule(val, data);
+      if(r !== true){ wrap.classList.add('invalid'); wrap.querySelector('.err').textContent = r; ok=false; break; }
+    }
+  });
+  return ok ? data : null;
+}
+const R = {
+  required: msg => v => (v!=='' ? true : (msg||'必填')),
+  email: v => (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? true : '邮箱格式不正确'),
+  number: v => (v==='' || !isNaN(parseFloat(v)) ? true : '必须是数字'),
+  positive: v => (v==='' || parseFloat(v) > 0 ? true : '必须大于 0'),
+  min: (n,msg) => v => (v.length>=n ? true : (msg||('至少 '+n+' 个字符'))),
+  code: v => (/^[a-z0-9_-]+$/.test(v) ? true : '只能包含小写字母、数字、_ 和 -'),
+  url: v => (/^https?:\/\/.+/.test(v) ? true : '必须是 http(s) 开头的 URL'),
+};
+
+/* ---------- 数据层（localStorage 持久化） ---------- */
+const DB_KEY = 'ai_platform_plan_v1';
+let DB = null;
+
+function seed(){
+  // apiScope: restrictable(一个厂商一个API，可按模型限制) | universal(所有模型共用一个通用API)
+  const providers = [
+    {id:'p_openai', code:'openai', name:'OpenAI', baseUrl:'https://api.openai.com', credPrefix:'sk-admin-****9f2a', status:'active', modelsSyncedAt:daysAgo(1), connectorValidated:true, apiScope:'restrictable'},
+    {id:'p_deepseek', code:'deepseek', name:'DeepSeek', baseUrl:'https://api.deepseek.com', credPrefix:'sk-****3c11', status:'active', modelsSyncedAt:daysAgo(2), connectorValidated:true, apiScope:'universal'},
+    {id:'p_aliyun', code:'aliyun', name:'阿里云百炼', baseUrl:'https://dashscope.aliyuncs.com', credPrefix:'', status:'active', modelsSyncedAt:null, connectorValidated:false, apiScope:'universal'},
+  ];
+  const models = [
+    {id:uid('m'), providerId:'p_openai', modelName:'gpt-4o', contextLength:128000, capability:'text', inputPriceMicro:2_500000, outputPriceMicro:10_000000, status:'active', pricedBy:'u_fin'},
+    {id:uid('m'), providerId:'p_openai', modelName:'gpt-4o-mini', contextLength:128000, capability:'text', inputPriceMicro:150000, outputPriceMicro:600000, status:'active', pricedBy:'u_fin'},
+    {id:uid('m'), providerId:'p_openai', modelName:'o1', contextLength:200000, capability:'text', inputPriceMicro:15_000000, outputPriceMicro:60_000000, status:'pending_price', pricedBy:null},
+    {id:uid('m'), providerId:'p_deepseek', modelName:'deepseek-chat', contextLength:64000, capability:'text', inputPriceMicro:140000, outputPriceMicro:280000, status:'active', pricedBy:'u_fin'},
+    {id:uid('m'), providerId:'p_deepseek', modelName:'deepseek-reasoner', contextLength:64000, capability:'text', inputPriceMicro:550000, outputPriceMicro:2_190000, status:'active', pricedBy:'u_fin'},
+    {id:uid('m'), providerId:'p_openai', modelName:'text-embedding-3-large', contextLength:8191, capability:'embedding', inputPriceMicro:130000, outputPriceMicro:0, status:'active', pricedBy:'u_fin'},
+  ];
+  const users = [
+    {id:'u_root', email:'root@platform.ai', phone:'', role:'super_admin', balanceMicro:0, status:'active', lastLoginAt:daysAgo(0), createdAt:daysAgo(120)},
+    {id:'u_ops',  email:'ops@platform.ai',  phone:'', role:'admin',       balanceMicro:0, status:'active', lastLoginAt:daysAgo(1), createdAt:daysAgo(90)},
+    {id:'u_fin',  email:'finance@platform.ai', phone:'', role:'finance',   balanceMicro:0, status:'active', lastLoginAt:daysAgo(1), createdAt:daysAgo(90)},
+    {id:'u_1001', email:'alice@corp.com', phone:'13800000001', role:'user', balanceMicro:120_000000, status:'active', lastLoginAt:daysAgo(0), createdAt:daysAgo(40)},
+    {id:'u_1002', email:'bob@startup.io', phone:'13800000002', role:'user', balanceMicro:8_500000, status:'active', lastLoginAt:daysAgo(3), createdAt:daysAgo(25)},
+    {id:'u_1003', email:'carol@lab.org', phone:'', role:'user', balanceMicro:0, status:'suspended', lastLoginAt:daysAgo(12), createdAt:daysAgo(18)},
+    {id:'u_1004', email:'dave@spam.xyz', phone:'', role:'user', balanceMicro:0, status:'banned', lastLoginAt:daysAgo(30), createdAt:daysAgo(30)},
+  ];
+  const applications = [
+    {id:uid('app'), userId:'u_1002', providerId:'p_openai', status:'pending', note:'需要 gpt-4o 用于客服机器人', createdAt:daysAgo(1), approvedAt:null},
+    {id:uid('app'), userId:'u_1003', providerId:'p_deepseek', status:'pending', note:'', createdAt:daysAgo(0), approvedAt:null},
+    {id:uid('app'), userId:'u_1001', providerId:'p_openai', status:'approved', note:'', createdAt:daysAgo(35), approvedAt:daysAgo(34)},
+  ];
+  const keys = [
+    {id:uid('k'), userId:'u_1001', providerId:'p_openai', keyPrefix:'sk-****a1b2', upstreamKeyId:'key_abc123', status:'active', createdAt:daysAgo(34), allowedModels:['gpt-4o','gpt-4o-mini']},
+  ];
+  // 生成用量：为 u_1001 生成近 90 天数据
+  const usageDaily = [];
+  const um = models.filter(m=>m.providerId==='p_openai' && m.status==='active');
+  for(let i=90;i>=0;i--){
+    const date = daysAgo(i);
+    um.forEach(m=>{
+      if(Math.random()<0.15) return;
+      const inTok = Math.floor(3000 + Math.random()*40000);
+      const outTok = Math.floor(inTok*(0.2+Math.random()*0.4));
+      const cost = Math.round(inTok/1_000_000*m.inputPriceMicro + outTok/1_000_000*m.outputPriceMicro);
+      usageDaily.push({userId:'u_1001', providerId:'p_openai', model:m.modelName, date, inputTokens:inTok, outputTokens:outTok, requests:Math.floor(5+Math.random()*80), costMicro:cost});
+    });
+  }
+  const rechargeOrders = [
+    {id:uid('r'), userId:'u_1001', amountMicro:100_000000, channel:'manual', operatorId:'u_fin', remark:'首充', createdAt:daysAgo(38)},
+    {id:uid('r'), userId:'u_1001', amountMicro:50_000000, channel:'manual', operatorId:'u_fin', remark:'补充额度', createdAt:daysAgo(10)},
+    {id:uid('r'), userId:'u_1002', amountMicro:10_000000, channel:'manual', operatorId:'u_fin', remark:'试用金', createdAt:daysAgo(20)},
+  ];
+  const auditLogs = [
+    {id:uid('a'), actor:'u_root', action:'user.suspend', target:'u_1003', ip:'10.0.0.1', at:daysAgo(12)},
+    {id:uid('a'), actor:'u_root', action:'user.ban', target:'u_1004', ip:'10.0.0.1', at:daysAgo(30)},
+    {id:uid('a'), actor:'u_fin', action:'recharge.add', target:'u_1001', ip:'10.0.0.5', at:daysAgo(10)},
+  ];
+  const notifications = [
+    {id:uid('n'), userId:'u_1001', type:'key_issued', title:'API 已开通', content:'您申请的 OpenAI API 已开通，请在「我的 Key」查看。', read:true, at:daysAgo(34)},
+  ];
+  const connectors = {
+    p_openai: JSON.stringify({
+      provider_code:"openai",
+      auth:{ type:"bearer", token_ref:"credential:openai" },
+      request:{ method:"GET", url:"https://api.openai.com/v1/organization/usage/completions",
+        query:{ start_time:"{{range_start_epoch}}", end_time:"{{range_end_epoch}}", bucket_width:"1d", group_by:["api_key_id","model"] } },
+      pagination:{ type:"cursor", cursor_path:"$.next_page", cursor_param:"page" },
+      response_map:{ list_path:"$.data[*].results[*]", date_from:"$.data[*].start_time",
+        fields:{ key_id:"api_key_id", model:"model", input_tokens:"input_tokens", output_tokens:"output_tokens", requests:"num_model_requests" } },
+      date_format:{ type:"unix_seconds" },
+      cost_strategy:"display_price"
+    }, null, 2)
+  };
+  return {providers, models, users, applications, keys, usageDaily, rechargeOrders, auditLogs, notifications, connectors, alertRules:defaultAlertRules(), alertsFired:[], messages:defaultMessages(), tickets:{}, seq:1005};
+}
+function defaultAlertRules(){
+  return [
+    {id:'ar_day',   name:'单用户日消耗预警', scope:'user', period:'day',   amountMicro:200000,    notifyRoles:['super_admin','admin','finance'], enabled:true},
+    {id:'ar_month', name:'单用户月消耗预警', scope:'user', period:'month', amountMicro:2000000,   notifyRoles:['super_admin','admin'],           enabled:true},
+  ];
+}
+function defaultMessages(){
+  return [
+    {id:uid('msg'), userId:'u_1002', direction:'from_user', staffRole:null,      content:'你好，我想提高每日调用额度，需要怎么操作？', at:daysAgo(1), read:false},
+    {id:uid('msg'), userId:'u_1001', direction:'from_user', staffRole:null,      content:'gpt-4o 的账单和我预期不太一致，能帮忙看一下吗？', at:daysAgo(3), read:true},
+    {id:uid('msg'), userId:'u_1001', direction:'to_user',   staffRole:'support', content:'您好，已为您核对，差异主要来自输出 token，详情可在「用量控制台」按模型查看。', at:daysAgo(2), read:true},
+  ];
+}
+function ensureSchema(){
+  if(!DB.alertRules) DB.alertRules = defaultAlertRules();
+  if(!DB.alertsFired) DB.alertsFired = [];
+  if(!DB.messages) DB.messages = defaultMessages();
+  if(!DB.tickets) DB.tickets = {};
+  DB.providers.forEach(p=>{ if(!p.apiScope) p.apiScope='restrictable'; });
+  DB.keys.forEach(k=>{ if(!('allowedModels' in k)) k.allowedModels=[]; });
+}
+// 一个厂商一个 API；universal=所有模型共用一个通用API
+const apiScopeBadge = s => s==='universal'
+  ? '<span class="badge b-purple">通用API·全模型</span>'
+  : '<span class="badge b-blue">可按模型限制</span>';
+const allowedSummary = k => (k.allowedModels && k.allowedModels.length)
+  ? `<span class="badge b-amber">仅 ${k.allowedModels.length} 个模型</span>`
+  : '<span class="badge b-gray">全部模型</span>';
+/* 工单状态：resolved | pending(待回复) | answered(已回复待跟进) */
+function ticketStatus(userId){
+  const t = DB.tickets[userId]||{};
+  const msgs = DB.messages.filter(m=>m.userId===userId).sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
+  if(!msgs.length) return 'none';
+  const hasUnread = msgs.some(m=>m.direction==='from_user' && !m.read);
+  if(t.status==='resolved' && !hasUnread) return 'resolved';
+  const last = msgs[msgs.length-1];
+  if(hasUnread || last.direction==='from_user') return 'pending';
+  return 'answered';
+}
+const TICKET_LABEL = {pending:['b-red','待回复'], answered:['b-blue','已回复'], resolved:['b-green','已解决'], none:['b-gray','无会话']};
+function ticketBadge(s){ const [c,t]=TICKET_LABEL[s]||['b-gray',s]; return `<span class="badge ${c}">${t}</span>`; }
+function load(){
+  try{ const raw = localStorage.getItem(DB_KEY); if(raw){ DB = JSON.parse(raw); ensureSchema(); save(); return; } }catch(e){}
+  DB = seed(); save();
+}
+function save(){ localStorage.setItem(DB_KEY, JSON.stringify(DB)); }
+function resetDB(){ DB = seed(); save(); }
+
+/* 查找助手 */
+const findUser = id => DB.users.find(u=>u.id===id);
+const findProvider = id => DB.providers.find(p=>p.id===id);
+const providerName = id => (findProvider(id)||{}).name || id;
+const userLabel = id => (findUser(id)||{}).email || id;
+
+/* 当前视角角色 */
+let CURRENT_ROLE = 'super_admin';
+const ROLE_LABEL = {super_admin:'超级管理员', admin:'运营管理员', finance:'财务', support:'客服', user:'普通用户'};
+// 权限点 -> 允许的角色
+const PERM = {
+  'user.read':['super_admin','admin','finance','support'],
+  'user.manage':['super_admin','admin'],
+  'user.role.assign':['super_admin'],
+  'admin.manage':['super_admin'],
+  'application.review':['super_admin','admin','support'],
+  'key.issue':['super_admin','admin'],
+  'recharge.manage':['super_admin','admin','finance'],
+  'model.catalog.read':['super_admin','admin','finance','support'],
+  'model.sync':['super_admin'],
+  'price.manage':['finance'],
+  'cost.read':['super_admin','finance'],
+  'provider.manage':['super_admin'],
+  'provider.credential.write':['super_admin'],
+  'usage.read':['super_admin','admin','finance','support'],
+  'message.send':['super_admin','admin','support'],
+  'audit.read':['super_admin'],
+  'system.config':['super_admin'],
+};
+const can = perm => (PERM[perm]||[]).includes(CURRENT_ROLE);
+function guard(perm){
+  if(can(perm)) return true;
+  toast('当前视角「'+ROLE_LABEL[CURRENT_ROLE]+'」无此权限：'+perm, 'err');
+  return false;
+}
+/* =========================================================
+   章节注册 + 导航 + 路由
+   ========================================================= */
+const SECTIONS = [];
+function section(def){ SECTIONS.push(def); }
+
+const statusBadge = (s)=>{
+  const map={active:['b-green','启用'],pending:['b-amber','待处理'],pending_price:['b-amber','待定价'],
+    approved:['b-green','已通过'],rejected:['b-red','已驳回'],suspended:['b-amber','已冻结'],
+    banned:['b-red','已封禁'],deleted:['b-gray','已删除'],draft:['b-gray','草稿'],offline:['b-gray','已下架'],
+    revoked:['b-red','已吊销']};
+  const [c,t]=map[s]||['b-gray',s]; return `<span class="badge ${c}">${t}</span>`;
+};
+const roleBadge = r => {
+  const map={super_admin:'b-purple',admin:'b-blue',finance:'b-green',support:'b-gray',user:'b-gray'};
+  return `<span class="badge ${map[r]||'b-gray'}">${ROLE_LABEL[r]||r}</span>`;
+};
+
+let currentSectionId = null;
+function renderNav(){
+  const groups = {};
+  SECTIONS.forEach(s=>{ (groups[s.group] = groups[s.group]||[]).push(s); });
+  const nav = $('#nav'); nav.innerHTML='';
+  Object.entries(groups).forEach(([g, items])=>{
+    const gEl = document.createElement('div'); gEl.className='navgroup';
+    gEl.innerHTML = `<h4>${g}</h4>`;
+    const wrap = document.createElement('div');
+    items.forEach(s=>{
+      const a = document.createElement('a');
+      a.dataset.id = s.id;
+      a.innerHTML = `<span class="ic">${s.icon||'•'}</span><span>${s.title}</span>${s.demo?'<span class="tag">Demo</span>':''}`;
+      a.onclick = ()=> go(s.id);
+      wrap.appendChild(a);
+    });
+    gEl.appendChild(wrap); nav.appendChild(gEl);
+  });
+}
+function go(id){
+  currentSectionId = id;
+  location.hash = id;
+  $$('#nav a').forEach(a=> a.classList.toggle('active', a.dataset.id===id));
+  const s = SECTIONS.find(x=>x.id===id) || SECTIONS[0];
+  $('#crumb').textContent = s.group + ' / ' + s.title;
+  const c = $('#content');
+  c.innerHTML = `<h2 class="sec">${s.title}</h2><p class="sub">${s.sub||''}</p><div id="secbody"></div>`;
+  try{ s.render($('#secbody')); }catch(e){ $('#secbody').innerHTML = '<div class="note danger">渲染出错：'+esc(e.message)+'</div>'; console.error(e); }
+  window.scrollTo(0,0);
+}
+
+/* 顶栏交互 */
+$('#roleSel').addEventListener('change', e=>{ CURRENT_ROLE = e.target.value; toast('已切换视角：'+ROLE_LABEL[CURRENT_ROLE],'info'); go(currentSectionId); });
+$('#resetBtn').addEventListener('click', ()=>{
+  openModal({title:'重置演示数据', body:'<p>将清空你在原型里的所有增删改，恢复到初始种子数据。确定继续？</p>', okText:'重置', okClass:'danger', onOk:()=>{ resetDB(); toast('已重置演示数据','ok'); go(currentSectionId); }});
+});
+
+/* ============ 概述 ============ */
+section({id:'overview', group:'一、总览', icon:'📋', title:'项目概述与 V1 前提',
+  sub:'AI 模型聚合售卖平台 · 第一版计划与架构决策',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <h3>定位</h3>
+      <p>聚合多厂商 AI 模型的<strong>售卖与用量管理平台</strong>。用户浏览厂商/模型 → 申请 API → 管理员审核后发放<strong>专属上游 Key</strong> → 用户调用；平台通过厂商用量 API <strong>按 Key 拉取</strong>每个用户的消耗，展示日/月/年报表；充值采用管理员手动上分。</p>
+      <div class="flow">
+        <span class="step">浏览厂商/模型</span><span class="arr">→</span>
+        <span class="step">申请 API</span><span class="arr">→</span>
+        <span class="step">管理员审核开通</span><span class="arr">→</span>
+        <span class="step">后台发放专属 Key</span><span class="arr">→</span>
+        <span class="step">用户收到通知</span><span class="arr">→</span>
+        <span class="step">调用并查看消耗</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>V1 已确认的架构前提</h3>
+      <table>
+        <tr><th>维度</th><th>决策</th></tr>
+        <tr><td>用量统计</td><td>定时拉取厂商用量 API，<b>一人一独立 Key</b>，按 Key 拆分归属</td></tr>
+        <tr><td>Key 类型</td><td>直接发放上游厂商原始 Key（专属、可区分）</td></tr>
+        <tr><td>计费</td><td>不做实时扣费；展示消耗 + 管理员对账后手动上分/催费</td></tr>
+        <tr><td>金额</td><td>一律整数（微单位，1 USD = 1,000,000 微），避免浮点误差</td></tr>
+        <tr><td>安全</td><td>上游 Key <b>加密存储</b>，绝不明文入库、绝不打日志</td></tr>
+        <tr><td>用户管理</td><td>完整 RBAC + 超级管理员可全面管理用户</td></tr>
+      </table>
+    </div>
+    <div class="grid c2">
+      <div class="kpi"><div class="l">范围内(V1 要做)</div><div class="v" style="font-size:15px;line-height:1.5">厂商/模型展示、申请-审核-发放、用量拉取报表、手动充值、用户/权限管理、审计</div></div>
+      <div class="kpi"><div class="l">范围外(V1.1+)</div><div class="v" style="font-size:15px;line-height:1.5">在线支付、实时计费、智能路由、自动开通、多租户组织</div></div>
+    </div>
+    <div class="note">💡 顶栏可切换「当前视角」（超级管理员/运营/财务/客服/用户），左侧带 <span class="tag" style="position:static">Demo</span> 标签的章节是可交互原型，会按视角做权限校验。</div>`;
+  }});
+
+/* ============ RBAC ============ */
+section({id:'rbac', group:'一、总览', icon:'🔐', title:'角色与权限体系（RBAC）',
+  sub:'角色 + 权限点两级模型；超级管理员可按权限点给下级授权',
+  render(el){
+    const roles = ['super_admin','admin','finance','support'];
+    const rows = Object.keys(PERM).map(p=>{
+      const tds = roles.map(r=> `<td>${PERM[p].includes(r)?'<span class="yes">✔</span>':'<span class="no">—</span>'}</td>`).join('');
+      return `<tr><td><code class="inline">${p}</code></td>${tds}</tr>`;
+    }).join('');
+    el.innerHTML = `
+    <div class="card">
+      <h3>角色层级</h3>
+      <div class="flow">
+        <span class="step">super_admin 超级管理员<br><span class="muted small">全部权限 + 管理管理员</span></span><span class="arr">▷</span>
+        <span class="step">admin 运营<br><span class="muted small">审核/发Key/上分/管用户</span></span>
+        <span class="step">finance 财务<br><span class="muted small">充值/对账/定价</span></span>
+        <span class="step">support 客服<br><span class="muted small">处理申请+回复用户</span></span>
+        <span class="step">user 普通用户</span>
+      </div>
+      <div class="note">刻意的职责隔离：<b>admin 不能定价</b>（定价是财务职责），也<b>不能看凭证/成本</b>；<b>finance 能定价、能看成本，但绝不能碰上游凭证</b>；<b>没有任何角色能读凭证明文</b>。</div>
+    </div>
+    <div class="card">
+      <h3>角色说明</h3>
+      <table>
+        <tr><th style="width:120px">角色</th><th>定位</th><th>主要职责</th><th>关键限制</th></tr>
+        <tr>
+          <td>${roleBadge('super_admin')}</td>
+          <td>平台最高权限，系统与安全负责人</td>
+          <td>管理其他管理员并授权；接入厂商与配置<b>加密凭证</b>；触发模型 1:1 拉取；系统/Connector/预警配置；查看审计日志；用户全生命周期管理</td>
+          <td>建议 ≥2 名互备；super_admin 之间不可互删；资金/封禁操作二次确认</td>
+        </tr>
+        <tr>
+          <td>${roleBadge('admin')}</td>
+          <td>日常运营，处理业务工单</td>
+          <td>审核 API 申请并发放 Key；管理用户（创建/编辑/冻结/封禁）；手动上分/扣减；维护厂商与模型目录</td>
+          <td><b>不能定价</b>（属财务）；<b>不能读凭证与成本</b>；不能分配角色/管理管理员；不能读审计</td>
+        </tr>
+        <tr>
+          <td>${roleBadge('finance')}</td>
+          <td>财务与计费，负责定价与对账</td>
+          <td>配置<b>对用户展示价</b>并上架/下架模型；查看上游成本与毛利；手动上分/扣减；查看用量与充值流水</td>
+          <td><b>绝不能接触上游凭证</b>（凭证仅 super_admin）；不能管理用户状态/角色；不能审核申请</td>
+        </tr>
+        <tr>
+          <td>${roleBadge('support')}</td>
+          <td>客服支持，一线协助用户</td>
+          <td>处理/协助 API 申请（审核）；<b>回复用户消息/工单</b>（message.send）；只读查看用户、模型目录、用量</td>
+          <td>写操作仅限回复消息；<b>不能定价、不能发Key、不能上分</b>；不能读成本/凭证/审计</td>
+        </tr>
+        <tr>
+          <td>${roleBadge('user')}</td>
+          <td>平台终端用户（购买/调用方）</td>
+          <td>浏览厂商与已上架模型；申请 API；查看自己的 Key、日/月/年用量与充值记录；接收通知</td>
+          <td>仅能访问本人数据；看不到成本、凭证及任何后台功能</td>
+        </tr>
+      </table>
+      <div class="note small">顶栏「当前视角」可切换以上角色，带 <span class="tag" style="position:static">Demo</span> 的章节会据此放行或拦截操作，直观体验职责隔离。</div>
+    </div>
+    <div class="card">
+      <h3>权限点 × 角色矩阵</h3>
+      <p class="small muted">切换顶栏视角后，各 Demo 会据此放行或拦截操作。</p>
+      <table class="matrix">
+        <tr><th>权限点</th><th>super_admin</th><th>admin</th><th>finance</th><th>support</th></tr>
+        ${rows}
+      </table>
+    </div>`;
+  }});
+
+/* ============ 用户管理（交互 CRUD） ============ */
+section({id:'users', group:'二、用户管理体系', icon:'👥', title:'用户管理（超级管理员）', demo:true,
+  sub:'全生命周期：创建/编辑/重置密码/冻结/封禁/软删除 + 角色分配 + 资金/用量下钻',
+  render(el){
+    const state = { q:'', status:'', role:'' };
+    el.innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <input class="inp" style="width:220px" id="uq" placeholder="搜索邮箱/手机…">
+        <select class="inp" style="width:130px" id="ust">
+          <option value="">全部状态</option><option value="active">启用</option>
+          <option value="suspended">冻结</option><option value="banned">封禁</option>
+          <option value="pending">待激活</option><option value="deleted">已删除</option>
+        </select>
+        <select class="inp" style="width:150px" id="ur">
+          <option value="">全部角色</option><option value="user">普通用户</option>
+          <option value="support">客服</option><option value="finance">财务</option>
+          <option value="admin">运营管理员</option><option value="super_admin">超级管理员</option>
+        </select>
+        <div class="spacer"></div>
+        <button class="btn primary" id="uadd">+ 新建用户</button>
+      </div>
+      <div id="utable"></div>
+    </div>`;
+
+    const rerender = ()=>{
+      let list = DB.users.filter(u=>u.status!=='deleted' || state.status==='deleted');
+      if(state.status) list = list.filter(u=>u.status===state.status);
+      if(state.role) list = list.filter(u=>u.role===state.role);
+      if(state.q){ const q=state.q.toLowerCase(); list = list.filter(u=>(u.email+u.phone).toLowerCase().includes(q)); }
+      const rows = list.map(u=>{
+        const keys = DB.keys.filter(k=>k.userId===u.id && k.status==='active').length;
+        const monthCost = DB.usageDaily.filter(x=>x.userId===u.id && x.date>=daysAgo(30)).reduce((s,x)=>s+x.costMicro,0);
+        return `<tr>
+          <td><div><b>${esc(u.email)}</b></div><div class="small muted mono">${u.id}${u.phone?' · '+u.phone:''}</div></td>
+          <td>${roleBadge(u.role)}</td>
+          <td>${statusBadge(u.status)}</td>
+          <td class="right mono">${usd(u.balanceMicro)}</td>
+          <td class="right mono">${usd(monthCost)}</td>
+          <td class="center">${keys}</td>
+          <td class="small muted">${u.lastLoginAt||'-'}</td>
+          <td class="right">
+            <button class="btn sm" data-act="detail" data-id="${u.id}">详情</button>
+            <button class="btn sm" data-act="edit" data-id="${u.id}">编辑</button>
+            <button class="btn sm" data-act="status" data-id="${u.id}">状态</button>
+            <button class="btn sm danger" data-act="del" data-id="${u.id}">删除</button>
+          </td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="center muted" style="padding:24px">无匹配用户</td></tr>`;
+      $('#utable').innerHTML = `<table>
+        <tr><th>用户</th><th>角色</th><th>状态</th><th class="right">余额</th><th class="right">近30天消耗</th><th class="center">Key</th><th>最后登录</th><th></th></tr>
+        ${rows}</table>`;
+      $$('#utable [data-act]').forEach(b=> b.onclick = ()=> userAction(b.dataset.act, b.dataset.id, rerender));
+    };
+    $('#uq').oninput = e=>{ state.q=e.target.value; rerender(); };
+    $('#ust').onchange = e=>{ state.status=e.target.value; rerender(); };
+    $('#ur').onchange = e=>{ state.role=e.target.value; rerender(); };
+    $('#uadd').onclick = ()=> userCreate(rerender);
+    rerender();
+  }});
+
+function userCreate(done){
+  if(!guard('user.manage')) return;
+  const body = document.createElement('div');
+  body.innerHTML =
+    field('email','邮箱','<input class="inp" placeholder="user@example.com">')
+    + field('phone','手机(可选)','<input class="inp" placeholder="1380000....">')
+    + field('role','角色',`<select class="inp"><option value="user">普通用户</option><option value="support">客服</option><option value="finance">财务</option><option value="admin">运营管理员</option>${can('user.role.assign')?'<option value="super_admin">超级管理员</option>':''}</select>`)
+    + field('balance','初始余额(USD)','<input class="inp" value="0">');
+  openModal({title:'新建用户', body, okText:'创建', onOk:(root)=>{
+    const d = validate(root, [
+      {name:'email', rules:[R.required('请输入邮箱'), R.email]},
+      {name:'balance', rules:[R.number, v=> parseFloat(v)>=0 || '不能为负']},
+    ]);
+    if(!d) return false;
+    if(DB.users.some(u=>u.email===d.email)){ toast('该邮箱已存在','err'); return false; }
+    DB.users.push({id:'u_'+(++DB.seq), email:d.email, phone:root.querySelector('[data-field=phone] .inp').value.trim(),
+      role:root.querySelector('[data-field=role] .inp').value, balanceMicro:parseUsdToMicro(d.balance||'0'),
+      status:'active', lastLoginAt:null, createdAt:todayStr(), createdBy:'u_root'});
+    save(); toast('用户已创建','ok'); done();
+  }});
+}
+function userEdit(id, done){
+  if(!guard('user.manage')) return;
+  const u = findUser(id);
+  const body = document.createElement('div');
+  body.innerHTML =
+    field('email','邮箱',`<input class="inp" value="${esc(u.email)}">`)
+    + field('phone','手机',`<input class="inp" value="${esc(u.phone||'')}">`)
+    + (can('user.role.assign')
+        ? field('role','角色',`<select class="inp">${['user','support','finance','admin','super_admin'].map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`)
+        : `<div class="note small">当前视角无「user.role.assign」权限，角色只读：${ROLE_LABEL[u.role]}</div>`);
+  openModal({title:'编辑用户', body, okText:'保存', onOk:(root)=>{
+    const d = validate(root, [{name:'email', rules:[R.required(), R.email]}]);
+    if(!d) return false;
+    if(DB.users.some(x=>x.email===d.email && x.id!==id)){ toast('邮箱与其他用户冲突','err'); return false; }
+    u.email=d.email; u.phone=root.querySelector('[data-field=phone] .inp').value.trim();
+    if(can('user.role.assign')) u.role=root.querySelector('[data-field=role] .inp').value;
+    save(); toast('已保存','ok'); done();
+  }});
+}
+function userStatus(id, done){
+  if(!guard('user.manage')) return;
+  const u = findUser(id);
+  const opts = [['active','启用'],['suspended','冻结'],['banned','封禁'],['pending','待激活']];
+  const body = document.createElement('div');
+  body.innerHTML = field('status','设置状态',`<select class="inp">${opts.map(([v,t])=>`<option value="${v}" ${u.status===v?'selected':''}>${t}</option>`).join('')}</select>`)
+    + field('reason','操作原因(记入审计)','<input class="inp" placeholder="选填">');
+  openModal({title:'变更用户状态 · '+u.email, body, okText:'应用', okClass:'danger', onOk:(root)=>{
+    const ns = root.querySelector('[data-field=status] .inp').value;
+    const reason = root.querySelector('[data-field=reason] .inp').value.trim();
+    const old = u.status; u.status = ns;
+    DB.auditLogs.unshift({id:uid('a'), actor:'u_root', action:'user.status:'+old+'->'+ns, target:id, ip:'10.0.0.1', at:todayStr(), reason});
+    save(); toast('状态已更新为「'+statusBadge(ns).replace(/<[^>]+>/g,'')+'」','ok'); done();
+  }});
+}
+function userDelete(id, done){
+  if(!guard('user.manage')) return;
+  const u = findUser(id);
+  openModal({title:'软删除用户', okText:'删除', okClass:'danger',
+    body:`<p>将把 <b>${esc(u.email)}</b> 标记为已删除（软删除，保留数据用于对账）。确定？</p>`,
+    onOk:()=>{ u.status='deleted'; DB.auditLogs.unshift({id:uid('a'),actor:'u_root',action:'user.delete',target:id,ip:'10.0.0.1',at:todayStr()}); save(); toast('已软删除','ok'); done(); }});
+}
+function userDetail(id){
+  const u = findUser(id);
+  const body = document.createElement('div');
+  const keys = DB.keys.filter(k=>k.userId===id);
+  const orders = DB.rechargeOrders.filter(r=>r.userId===id);
+  const apps = DB.applications.filter(a=>a.userId===id);
+  const monthCost = DB.usageDaily.filter(x=>x.userId===id && x.date>=daysAgo(30)).reduce((s,x)=>s+x.costMicro,0);
+  body.innerHTML = `
+    <div class="tabs" id="dtabs">
+      <button class="active" data-t="base">基本信息</button>
+      <button data-t="fund">资金</button>
+      <button data-t="keys">API 与 Key</button>
+      <button data-t="apps">申请</button>
+    </div>
+    <div id="dpane"></div>`;
+  const panes = {
+    base:()=>`<table>
+      <tr><th>ID</th><td class="mono">${u.id}</td></tr>
+      <tr><th>邮箱</th><td>${esc(u.email)}</td></tr>
+      <tr><th>手机</th><td>${esc(u.phone||'-')}</td></tr>
+      <tr><th>角色</th><td>${roleBadge(u.role)}</td></tr>
+      <tr><th>状态</th><td>${statusBadge(u.status)}</td></tr>
+      <tr><th>注册</th><td>${u.createdAt}</td></tr>
+      <tr><th>最后登录</th><td>${u.lastLoginAt||'-'}</td></tr></table>`,
+    fund:()=>`<div class="grid c2">
+      <div class="kpi"><div class="l">当前余额</div><div class="v">${usd(u.balanceMicro)}</div></div>
+      <div class="kpi"><div class="l">近30天消耗(展示价)</div><div class="v">${usd(monthCost)}</div></div></div>
+      <h4>充值流水</h4>${orders.length?`<table><tr><th>时间</th><th class="right">金额</th><th>渠道</th><th>备注</th></tr>${orders.map(o=>`<tr><td>${o.createdAt}</td><td class="right mono ${o.amountMicro<0?'':''}">${usd(o.amountMicro)}</td><td>${o.channel}</td><td>${esc(o.remark||'')}</td></tr>`).join('')}</table>`:'<p class="muted small">暂无</p>'}`,
+    keys:()=> keys.length?`<table><tr><th>厂商</th><th>Key(打码)</th><th>厂商KeyID</th><th>可访问模型</th><th>状态</th></tr>${keys.map(k=>`<tr><td>${providerName(k.providerId)}</td><td class="mono">${k.keyPrefix}</td><td class="mono small">${k.upstreamKeyId}</td><td class="small">${allowedSummary(k)}${(k.allowedModels&&k.allowedModels.length)?` <span class="muted mono">${esc(k.allowedModels.slice(0,2).join(', '))}${k.allowedModels.length>2?' …':''}</span>`:''}</td><td>${statusBadge(k.status)}</td></tr>`).join('')}</table><div class="note small">明文 Key 加密存储，仅展示打码前缀。可访问模型由后台按 allowlist 限制。</div>`:'<p class="muted small">尚未发放 Key</p>',
+    apps:()=> apps.length?`<table><tr><th>厂商</th><th>状态</th><th>时间</th><th>备注</th></tr>${apps.map(a=>`<tr><td>${providerName(a.providerId)}</td><td>${statusBadge(a.status)}</td><td>${a.createdAt}</td><td>${esc(a.note||'')}</td></tr>`).join('')}</table>`:'<p class="muted small">无申请记录</p>',
+  };
+  const setPane = t => { $('#dpane', body).innerHTML = panes[t](); };
+  openModal({title:'用户详情 · '+u.email, body, okText:'关闭', okClass:'', wide:true, onOk:()=>true});
+  $$('#dtabs button', body).forEach(b=> b.onclick=()=>{ $$('#dtabs button',body).forEach(x=>x.classList.remove('active')); b.classList.add('active'); setPane(b.dataset.t); });
+  setPane('base');
+}
+function userAction(act, id, done){
+  if(act==='detail') return userDetail(id);
+  if(act==='edit') return userEdit(id, done);
+  if(act==='status') return userStatus(id, done);
+  if(act==='del') return userDelete(id, done);
+}
+
+/* ============ 板块1：厂商与模型展示（用户视角） ============ */
+section({id:'catalog', group:'三、三大板块', icon:'🗂️', title:'板块① 厂商与模型展示', demo:true,
+  sub:'用户前台：厂商卡片 + 可筛选/排序的模型价格表（只展示已上架 active 且已定价的模型）',
+  render(el){
+    const st = {cap:'', prov:'', q:'', sort:'name'};
+    el.innerHTML = `
+    <div class="card">
+      <h3>厂商</h3>
+      <div class="grid c3" id="pcards"></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <input class="inp" style="width:200px" id="cq" placeholder="搜索模型名…">
+        <select class="inp" style="width:130px" id="ccap"><option value="">全部能力</option><option value="text">文本</option><option value="image">图像</option><option value="video">视频</option><option value="audio">语音</option><option value="embedding">Embedding</option></select>
+        <select class="inp" style="width:150px" id="cprov"><option value="">全部厂商</option>${DB.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+        <select class="inp" style="width:150px" id="csort"><option value="name">按名称</option><option value="in">按输入价</option><option value="out">按输出价</option></select>
+        <div class="spacer"></div><span class="small muted" id="ccount"></span>
+      </div>
+      <div id="ctable"></div>
+      <div class="note small">前台查询只返回 <code class="inline">status='active' 且已定价</code> 的模型，字段白名单固定，从查询层杜绝越权字段（不含成本/凭证）。</div>
+    </div>`;
+    const renderCards = ()=>{
+      $('#pcards').innerHTML = DB.providers.filter(p=>p.status==='active').map(p=>{
+        const cnt = DB.models.filter(m=>m.providerId===p.id && m.status==='active').length;
+        const on = st.prov===p.id;
+        return `<div class="kpi" data-prov="${p.id}" style="cursor:pointer;position:relative;transition:.15s;${on?'border-color:#6366f1;box-shadow:0 0 0 2px #c7d2fe':''}">${on?'<div class="badge b-blue" style="position:absolute;top:8px;right:8px">已筛选</div>':''}<div class="l">${esc(p.code)}</div><div class="v" style="font-size:18px">${esc(p.name)}</div><div class="d muted">${cnt} 个上架模型</div></div>`;
+      }).join('');
+      $$('#pcards .kpi').forEach(c=>{
+        c.onclick=()=>{
+          const id = c.getAttribute('data-prov');
+          st.prov = (st.prov===id) ? '' : id;
+          $('#cprov').value = st.prov;
+          renderCards(); rerender();
+        };
+      });
+    };
+    const rerender = ()=>{
+      let list = DB.models.filter(m=>m.status==='active');
+      if(st.cap) list=list.filter(m=>m.capability===st.cap);
+      if(st.prov) list=list.filter(m=>m.providerId===st.prov);
+      if(st.q){ const q=st.q.toLowerCase(); list=list.filter(m=>m.modelName.toLowerCase().includes(q)); }
+      list.sort((a,b)=> st.sort==='in'? a.inputPriceMicro-b.inputPriceMicro : st.sort==='out'? a.outputPriceMicro-b.outputPriceMicro : a.modelName.localeCompare(b.modelName));
+      $('#ccount').textContent = list.length+' 个模型';
+      $('#ctable').innerHTML = `<table>
+        <tr><th>厂商</th><th>模型</th><th>能力</th><th class="right">上下文</th><th class="right">输入价 /1M</th><th class="right">输出价 /1M</th></tr>
+        ${list.map(m=>`<tr><td>${providerName(m.providerId)}</td><td class="mono">${esc(m.modelName)}</td><td><span class="badge b-blue">${m.capability}</span></td><td class="right">${(m.contextLength/1000)|0}K</td><td class="right mono">${usd(m.inputPriceMicro)}</td><td class="right mono">${m.outputPriceMicro?usd(m.outputPriceMicro):'-'}</td></tr>`).join('')}
+      </table>`;
+    };
+    $('#cq').oninput=e=>{st.q=e.target.value;rerender();};
+    $('#ccap').onchange=e=>{st.cap=e.target.value;rerender();};
+    $('#cprov').onchange=e=>{st.prov=e.target.value;renderCards();rerender();};
+    $('#csort').onchange=e=>{st.sort=e.target.value;rerender();};
+    renderCards();
+    rerender();
+  }});
+
+/* ============ 板块2：用量看板（Chart.js 日/月/年） ============ */
+let usageChart = null;
+section({id:'usage', group:'三、三大板块', icon:'📈', title:'板块② 用量消耗看板', demo:true,
+  sub:'从厂商用量 API 拉取的 usage_daily，按日/月/年聚合；按展示价计算消费',
+  render(el){
+    const usersWithData = [...new Set(DB.usageDaily.map(x=>x.userId))];
+    const st = {user: usersWithData[0]||'u_1001', gran:'day'};
+    el.innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <label class="small muted">用户</label>
+        <select class="inp" style="width:220px" id="uuser">${DB.users.filter(u=>u.role==='user').map(u=>`<option value="${u.id}">${esc(u.email)}</option>`).join('')}</select>
+        <div class="spacer"></div>
+        <div id="granbtns" class="pillrow">
+          <button class="btn sm primary" data-g="day">日</button>
+          <button class="btn sm" data-g="month">月</button>
+          <button class="btn sm" data-g="year">年</button>
+        </div>
+      </div>
+      <div class="grid c4" id="ukpi"></div>
+      <div style="height:320px;margin-top:8px"><canvas id="ucanvas"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>按模型下钻（近30天）</h3>
+      <div id="udrill"></div>
+      <div class="note small">⏱ 用量来自厂商用量 API，通常 T+1 延迟；此处 <b>cost 按平台展示价计算</b>（即向用户收取的金额），成本对账另用 Costs API。</div>
+    </div>`;
+    $('#uuser').value = st.user;
+
+    function agg(userId, gran){
+      const rows = DB.usageDaily.filter(x=>x.userId===userId);
+      const bucket = {};
+      rows.forEach(x=>{
+        let key = x.date;
+        if(gran==='month') key = x.date.slice(0,7);
+        if(gran==='year') key = x.date.slice(0,4);
+        bucket[key] = bucket[key] || {cost:0, tok:0, req:0};
+        bucket[key].cost += x.costMicro; bucket[key].tok += x.inputTokens+x.outputTokens; bucket[key].req += x.requests;
+      });
+      let keys = Object.keys(bucket).sort();
+      if(gran==='day') keys = keys.slice(-30);
+      return keys.map(k=>({k, ...bucket[k]}));
+    }
+    function render(){
+      const data = agg(st.user, st.gran);
+      const totalCost = data.reduce((s,d)=>s+d.cost,0);
+      const totalTok = data.reduce((s,d)=>s+d.tok,0);
+      const totalReq = data.reduce((s,d)=>s+d.req,0);
+      const today = DB.usageDaily.filter(x=>x.userId===st.user && x.date===daysAgo(0)).reduce((s,x)=>s+x.costMicro,0);
+      const monthNow = DB.usageDaily.filter(x=>x.userId===st.user && x.date.slice(0,7)===todayStr().slice(0,7)).reduce((s,x)=>s+x.costMicro,0);
+      $('#ukpi').innerHTML = `
+        <div class="kpi"><div class="l">今日消耗</div><div class="v">${usd(today)}</div></div>
+        <div class="kpi"><div class="l">本月消耗</div><div class="v">${usd(monthNow)}</div></div>
+        <div class="kpi"><div class="l">区间总消耗</div><div class="v">${usd(totalCost)}</div></div>
+        <div class="kpi"><div class="l">区间总Token</div><div class="v" style="font-size:20px">${totalTok.toLocaleString()}</div><div class="d muted">${totalReq.toLocaleString()} 次请求</div></div>`;
+      const ctx = $('#ucanvas');
+      if(usageChart){ usageChart.destroy(); usageChart=null; }
+      usageChart = new Chart(ctx, {
+        type: st.gran==='day' ? 'line':'bar',
+        data:{ labels:data.map(d=>d.k), datasets:[{ label:'消耗 (USD)', data:data.map(d=>+(d.cost/MICRO).toFixed(2)),
+          borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.15)', fill:true, tension:.3, borderWidth:2, pointRadius:st.gran==='day'?0:3 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+          scales:{ y:{ticks:{callback:v=>'$'+v}} } }
+      });
+      // 下钻
+      const byModel = {};
+      DB.usageDaily.filter(x=>x.userId===st.user && x.date>=daysAgo(30)).forEach(x=>{
+        byModel[x.model]=byModel[x.model]||{cost:0,tok:0,req:0};
+        byModel[x.model].cost+=x.costMicro; byModel[x.model].tok+=x.inputTokens+x.outputTokens; byModel[x.model].req+=x.requests;
+      });
+      const dr = Object.entries(byModel).sort((a,b)=>b[1].cost-a[1].cost);
+      $('#udrill').innerHTML = dr.length?`<table><tr><th>模型</th><th class="right">请求数</th><th class="right">Token</th><th class="right">消耗</th></tr>${dr.map(([m,v])=>`<tr><td class="mono">${esc(m)}</td><td class="right">${v.req.toLocaleString()}</td><td class="right">${v.tok.toLocaleString()}</td><td class="right mono">${usd(v.cost)}</td></tr>`).join('')}</table>`:'<p class="muted small">该用户暂无用量数据（仅演示用户有种子数据）</p>';
+    }
+    $('#uuser').onchange=e=>{ st.user=e.target.value; render(); };
+    $$('#granbtns button').forEach(b=> b.onclick=()=>{ st.gran=b.dataset.g; $$('#granbtns button').forEach(x=>x.classList.remove('primary')); b.classList.add('primary'); render(); });
+    render();
+  }});
+
+/* ============ 板块3：充值（手动上分/扣减） ============ */
+section({id:'recharge', group:'三、三大板块', icon:'💰', title:'板块③ 充值（手动上分）', demo:true,
+  sub:'V1 不做实时扣费；管理员/财务手动上分或扣减，全部计入流水与审计',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <div class="toolbar">
+        <label class="small muted">用户</label>
+        <select class="inp" style="width:220px" id="ruser">${DB.users.filter(u=>u.role==='user').map(u=>`<option value="${u.id}">${esc(u.email)}</option>`).join('')}</select>
+        <div class="spacer"></div>
+        <button class="btn primary" id="rtop">+ 手动上分/扣减</button>
+      </div>
+      <div class="grid c2" id="rkpi"></div>
+      <h4>充值流水</h4>
+      <div id="rtable"></div>
+      <div class="note small">需权限点 <code class="inline">recharge.manage</code>（super_admin / admin / finance）。金额以微单位整数存储；扣减为负数。</div>
+    </div>`;
+    const render = ()=>{
+      const uid_ = $('#ruser').value;
+      const u = findUser(uid_);
+      const orders = DB.rechargeOrders.filter(o=>o.userId===uid_).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+      const totalIn = orders.filter(o=>o.amountMicro>0).reduce((s,o)=>s+o.amountMicro,0);
+      $('#rkpi').innerHTML = `
+        <div class="kpi"><div class="l">当前余额</div><div class="v">${usd(u.balanceMicro)}</div></div>
+        <div class="kpi"><div class="l">累计充值</div><div class="v">${usd(totalIn)}</div></div>`;
+      $('#rtable').innerHTML = orders.length?`<table><tr><th>时间</th><th class="right">金额</th><th>渠道</th><th>操作人</th><th>备注</th></tr>${orders.map(o=>`<tr><td>${o.createdAt}</td><td class="right mono" style="color:${o.amountMicro<0?'#dc2626':'#16a34a'}">${o.amountMicro<0?'':'+'}${usd(o.amountMicro)}</td><td>${o.channel}</td><td class="small">${userLabel(o.operatorId)}</td><td>${esc(o.remark||'')}</td></tr>`).join('')}</table>`:'<p class="muted small">暂无流水</p>';
+    };
+    $('#ruser').onchange = render;
+    $('#rtop').onclick = ()=>{
+      if(!guard('recharge.manage')) return;
+      const uid_ = $('#ruser').value; const u = findUser(uid_);
+      const body = document.createElement('div');
+      body.innerHTML = `<div class="note small">当前余额：<b>${usd(u.balanceMicro)}</b></div>`
+        + field('type','操作类型','<select class="inp"><option value="add">上分(+)</option><option value="sub">扣减(-)</option></select>')
+        + field('amount','金额(USD)','<input class="inp" placeholder="如 50">')
+        + field('remark','备注','<input class="inp" placeholder="选填，如：首充/对账扣费">');
+      openModal({title:'手动上分/扣减 · '+u.email, body, okText:'提交', onOk:(root)=>{
+        const d = validate(root,[{name:'amount', rules:[R.required('请输入金额'), R.number, R.positive]}]);
+        if(!d) return false;
+        const type = root.querySelector('[data-field=type] .inp').value;
+        let micro = parseUsdToMicro(d.amount); if(type==='sub') micro = -micro;
+        if(u.balanceMicro + micro < 0){ toast('扣减后余额将为负，已阻止','err'); return false; }
+        u.balanceMicro += micro;
+        DB.rechargeOrders.push({id:uid('r'), userId:uid_, amountMicro:micro, channel:'manual', operatorId:'u_'+CURRENT_ROLE, remark:root.querySelector('[data-field=remark] .inp').value.trim(), createdAt:todayStr()});
+        DB.auditLogs.unshift({id:uid('a'), actor:CURRENT_ROLE, action:type==='add'?'recharge.add':'recharge.sub', target:uid_, ip:'10.0.0.5', at:todayStr()});
+        save(); toast('操作成功，余额：'+usd(u.balanceMicro),'ok'); render();
+      }});
+    };
+    render();
+  }});
+
+/* ============ 申请→审核→发放 ============ */
+section({id:'application', group:'四、核心流程', icon:'📨', title:'申请 → 审核 → 发放', demo:true,
+  sub:'用户申请 → 管理员审核开通 → 在厂商侧建专属 Key 回填 → 通知用户',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <div class="flow">
+        <span class="step">用户点「申请API」</span><span class="arr">→</span>
+        <span class="step">通知管理员+待办</span><span class="arr">→</span>
+        <span class="step">厂商侧建专属Key</span><span class="arr">→</span>
+        <span class="step">回填加密Key</span><span class="arr">→</span>
+        <span class="step">站内信/邮件通知</span><span class="arr">→</span>
+        <span class="step">充值页展示Key</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar"><h3 style="margin:0">申请工单</h3><div class="spacer"></div><button class="btn" id="newapp">+ 模拟用户申请</button></div>
+      <div id="apptable"></div>
+      <div class="note small">审核通过需权限点 <code class="inline">application.review</code> + <code class="inline">key.issue</code>；通过时会记录厂商返回的 <code class="inline">api_key_id</code>（用量归属锚点）。</div>
+    </div>`;
+    const render = ()=>{
+      const list = DB.applications.slice().sort((a,b)=> (a.status==='pending'?0:1)-(b.status==='pending'?0:1) || b.createdAt.localeCompare(a.createdAt));
+      $('#apptable').innerHTML = `<table>
+        <tr><th>用户</th><th>厂商</th><th>状态</th><th>提交时间</th><th>备注</th><th></th></tr>
+        ${list.map(a=>`<tr>
+          <td>${esc(userLabel(a.userId))}</td>
+          <td>${providerName(a.providerId)}</td>
+          <td>${statusBadge(a.status)}</td>
+          <td class="small muted">${a.createdAt}</td>
+          <td class="small">${esc(a.note||'-')}</td>
+          <td class="right">${a.status==='pending'?`<button class="btn sm ok" data-ok="${a.id}">通过并发Key</button> <button class="btn sm danger" data-no="${a.id}">驳回</button>`:'<span class="small muted">已处理</span>'}</td>
+        </tr>`).join('')}
+      </table>`;
+      $$('#apptable [data-ok]').forEach(b=> b.onclick=()=> approveApp(b.dataset.ok, render));
+      $$('#apptable [data-no]').forEach(b=> b.onclick=()=> rejectApp(b.dataset.no, render));
+    };
+    $('#newapp').onclick = ()=>{
+      const users = DB.users.filter(u=>u.role==='user' && u.status==='active');
+      const body=document.createElement('div');
+      body.innerHTML = field('user','用户',`<select class="inp">${users.map(u=>`<option value="${u.id}">${esc(u.email)}</option>`).join('')}</select>`)
+        + field('prov','厂商',`<select class="inp">${DB.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`)
+        + field('note','申请说明','<input class="inp" placeholder="选填">');
+      openModal({title:'模拟用户提交申请', body, okText:'提交申请', onOk:(root)=>{
+        DB.applications.push({id:uid('app'), userId:root.querySelector('[data-field=user] .inp').value, providerId:root.querySelector('[data-field=prov] .inp').value, status:'pending', note:root.querySelector('[data-field=note] .inp').value.trim(), createdAt:todayStr(), approvedAt:null});
+        save(); toast('已提交申请，管理员将收到通知','info'); render();
+      }});
+    };
+    render();
+  }});
+function approveApp(id, done){
+  if(!guard('application.review') || !guard('key.issue')) return;
+  const a = DB.applications.find(x=>x.id===id);
+  const prov = findProvider(a.providerId);
+  const pmodels = DB.models.filter(m=>m.providerId===a.providerId);
+  const body=document.createElement('div');
+  body.innerHTML = `<div class="note small">为 <b>${esc(userLabel(a.userId))}</b> 开通 <b>${providerName(a.providerId)}</b> <span style="margin-left:4px">${apiScopeBadge(prov?prov.apiScope:'restrictable')}</span>。一个厂商一个 Key，请在厂商控制台创建专属 Key 后回填其 api_key_id：</div>`
+    + field('keyid','厂商 api_key_id',`<input class="inp" placeholder="key_abc123">`,'用量拉取按此 ID 归属到该用户；原始明文 Key 保存在厂商侧，平台不留存')
+    + `<div data-field="allow"><label class="lbl" style="font-size:12.5px;font-weight:600;display:block;margin:8px 0 4px">可访问模型（allowlist）</label>
+        <label style="font-size:13px"><input type="checkbox" id="allAll" checked> 允许全部模型（不限制）</label>
+        <div id="mlist" style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px">
+          ${pmodels.length?pmodels.map(m=>`<label style="display:block;font-size:13px;padding:2px 0"><input type="checkbox" class="mchk" value="${esc(m.modelName)}" disabled> <span class="mono">${esc(m.modelName)}</span></label>`).join(''):'<span class="muted small">该厂商暂无模型，可先发 Key 后再拉取/限制</span>'}
+        </div>
+        <div class="note small" style="margin-top:4px">${prov&&prov.apiScope==='universal'?'该厂商为通用API，厂商侧一个 Key 覆盖全部模型；此处 allowlist 由平台强制生效。':'不限制则该 Key 可调用该厂商全部已上架模型。'}</div>
+       </div>`
+    + `<label style="font-size:12px"><input type="checkbox" id="notif" checked> 通过后发送站内信+邮件通知用户</label>`;
+  const allBox = body.querySelector('#allAll');
+  if(allBox) allBox.onchange=()=>{ $$('.mchk',body).forEach(c=>{ c.disabled=allBox.checked; if(allBox.checked) c.checked=false; }); };
+  openModal({title:'审核通过并发放 Key', body, okText:'确认开通', okClass:'ok', onOk:(root)=>{
+    const d = validate(root,[
+      {name:'keyid', rules:[R.required('请录入厂商 api_key_id')]},
+    ]);
+    if(!d) return false;
+    const all = root.querySelector('#allAll').checked;
+    const allowed = all ? [] : $$('.mchk',root).filter(c=>c.checked).map(c=>c.value);
+    if(!all && allowed.length===0){ toast('请至少选择一个模型，或勾选「允许全部」','err'); return false; }
+    a.status='approved'; a.approvedAt=todayStr();
+    const prefix = d.keyid.slice(0,6)+'****';
+    DB.keys.push({id:uid('k'), userId:a.userId, providerId:a.providerId, keyPrefix:prefix, upstreamKeyId:d.keyid, status:'active', createdAt:todayStr(), allowedModels:allowed});
+    if(root.querySelector('#notif').checked) DB.notifications.unshift({id:uid('n'), userId:a.userId, type:'key_issued', title:'API 已开通', content:'您申请的 '+providerName(a.providerId)+' API 已开通。', read:false, at:todayStr()});
+    DB.auditLogs.unshift({id:uid('a'), actor:CURRENT_ROLE, action:'key.issue', target:a.userId, ip:'10.0.0.1', at:todayStr()});
+    save(); toast('已开通并发放 Key（明文不入库，仅存密文）','ok'); done();
+  }});
+}
+function rejectApp(id, done){
+  if(!guard('application.review')) return;
+  const a = DB.applications.find(x=>x.id===id);
+  const body=document.createElement('div');
+  body.innerHTML = field('reason','驳回原因','<input class="inp" placeholder="将通知用户">');
+  openModal({title:'驳回申请', body, okText:'驳回', okClass:'danger', onOk:(root)=>{
+    a.status='rejected'; a.note=(a.note?a.note+' / ':'')+'驳回:'+root.querySelector('[data-field=reason] .inp').value.trim();
+    DB.notifications.unshift({id:uid('n'), userId:a.userId, type:'app_rejected', title:'申请未通过', content:'很抱歉，您的申请未通过。', read:false, at:todayStr()});
+    save(); toast('已驳回并通知用户','ok'); done();
+  }});
+}
+
+/* ============ 厂商接入 + 模型 1:1 拉取 ============ */
+section({id:'onboarding', group:'四、核心流程', icon:'🏭', title:'厂商接入 + 模型 1:1 拉取', demo:true,
+  sub:'super_admin 新建厂商并写入加密凭证 → 一键 1:1 拉取模型名称（入 draft/待定价）',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <div class="toolbar"><h3 style="margin:0">厂商</h3><div class="spacer"></div><button class="btn primary" id="paddbtn">+ 新建厂商</button></div>
+      <div id="ptable"></div>
+      <div class="note small">写凭证需 <code class="inline">provider.credential.write</code>、拉模型需 <code class="inline">model.sync</code>（均仅 super_admin）。凭证只存密文，界面仅显示打码前缀。</div>
+    </div>`;
+    const render = ()=>{
+      $('#ptable').innerHTML = `<table>
+        <tr><th>厂商</th><th>API模式</th><th>Base URL</th><th>凭证</th><th>模型数</th><th>最近拉取</th><th></th></tr>
+        ${DB.providers.map(p=>{
+          const mc = DB.models.filter(m=>m.providerId===p.id).length;
+          return `<tr>
+            <td><b>${esc(p.name)}</b><div class="small muted mono">${p.code}</div></td>
+            <td>${apiScopeBadge(p.apiScope)}</td>
+            <td class="mono small">${esc(p.baseUrl||'-')}</td>
+            <td>${p.credPrefix?`<span class="mono small">${p.credPrefix}</span>`:'<span class="badge b-amber">未配置</span>'}</td>
+            <td class="center">${mc}</td>
+            <td class="small muted">${p.modelsSyncedAt||'从未'}</td>
+            <td class="right">
+              <button class="btn sm" data-cred="${p.id}">凭证</button>
+              <button class="btn sm primary" data-sync="${p.id}">拉取模型</button>
+            </td></tr>`;
+        }).join('')}
+      </table>
+      <div class="note small" style="margin-top:10px"><b>API 模式</b>：<span class="badge b-blue">可按模型限制</span> 一个厂商一个 Key，可在「Key 管理」为每个 Key 设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧单一 API 覆盖全部模型，平台按 allowlist 限制可访问模型。</div>`;
+      $$('#ptable [data-cred]').forEach(b=> b.onclick=()=> editCred(b.dataset.cred, render));
+      $$('#ptable [data-sync]').forEach(b=> b.onclick=()=> syncModels(b.dataset.sync, render));
+    };
+    $('#paddbtn').onclick = ()=>{
+      if(!guard('provider.manage')) return;
+      const body=document.createElement('div');
+      body.innerHTML = field('name','厂商名称','<input class="inp" placeholder="如 Moonshot">')
+        + field('code','厂商代码','<input class="inp" placeholder="如 moonshot">','小写字母/数字/_/-，唯一')
+        + field('url','Base URL','<input class="inp" placeholder="https://api.xxx.com">')
+        + field('scope','API 模式','<select class="inp"><option value="restrictable">一个厂商一个API（可按模型限制）</option><option value="universal">所有模型共用一个通用API</option></select>','决定每个 Key 的模型访问粒度');
+      openModal({title:'新建厂商', body, okText:'创建', onOk:(root)=>{
+        const d = validate(root,[
+          {name:'name', rules:[R.required()]},
+          {name:'code', rules:[R.required(), R.code]},
+          {name:'url', rules:[R.required(), R.url]},
+        ]);
+        if(!d) return false;
+        if(DB.providers.some(p=>p.code===d.code)){ toast('厂商代码已存在','err'); return false; }
+        DB.providers.push({id:uid('p'), code:d.code, name:d.name, baseUrl:d.url, credPrefix:'', status:'active', modelsSyncedAt:null, connectorValidated:false, apiScope:root.querySelector('[data-field=scope] .inp').value});
+        save(); toast('厂商已创建，请配置凭证后拉取模型','ok'); render();
+      }});
+    };
+    render();
+  }});
+function editCred(pid, done){
+  if(!guard('provider.credential.write')) return;
+  const p = findProvider(pid);
+  const body=document.createElement('div');
+  body.innerHTML = `<div class="note danger small">凭证仅用于服务端调用，加密存储，绝不明文入库/打日志。当前：${p.credPrefix?'<b>'+p.credPrefix+'</b>':'未配置'}</div>`
+    + field('cred','上游管理密钥(Admin Key)','<input class="inp" placeholder="sk-admin-...">','用于拉取模型与用量');
+  openModal({title:'配置厂商凭证 · '+p.name, body, okText:'加密保存', onOk:(root)=>{
+    const d = validate(root,[{name:'cred', rules:[R.required('请输入凭证')]}]);
+    if(!d) return false;
+    p.credPrefix = d.cred.slice(0,7)+'****'+d.cred.slice(-4);
+    DB.auditLogs.unshift({id:uid('a'), actor:'u_root', action:'provider.credential.write', target:pid, ip:'10.0.0.1', at:todayStr()});
+    save(); toast('凭证已加密保存（仅存密文）','ok'); done();
+  }});
+}
+function syncModels(pid, done){
+  if(!guard('model.sync')) return;
+  const p = findProvider(pid);
+  if(!p.credPrefix){ toast('请先配置该厂商凭证','err'); return; }
+  // 模拟从 /v1/models 1:1 拉取
+  const pool = {
+    openai:['gpt-4o','gpt-4o-mini','o1','o3-mini','gpt-4.1','text-embedding-3-large'],
+    deepseek:['deepseek-chat','deepseek-reasoner'],
+    aliyun:['qwen-max','qwen-plus','qwen-turbo'],
+  }[p.code] || ['model-a','model-b','model-c'];
+  let added=0;
+  pool.forEach(name=>{
+    if(DB.models.some(m=>m.providerId===pid && m.modelName===name)) return; // 已存在不覆盖价格
+    DB.models.push({id:uid('m'), providerId:pid, modelName:name, contextLength:128000, capability: name.includes('embedding')?'embedding':'text', inputPriceMicro:0, outputPriceMicro:0, status:'pending_price', pricedBy:null, source:'synced'});
+    added++;
+  });
+  p.modelsSyncedAt = todayStr();
+  DB.auditLogs.unshift({id:uid('a'), actor:'u_root', action:'model.sync', target:pid, ip:'10.0.0.1', at:todayStr()});
+  save();
+  toast(`拉取完成：新增 ${added} 个模型（状态=待定价），已存在的不覆盖价格`, 'ok');
+  openModal({title:'拉取结果 · '+p.name, okText:'知道了', okClass:'', onOk:()=>true,
+    body:`<p class="small">1:1 拉取仅写入<strong>目录字段</strong>（名称/上下文），<strong>价格留空</strong>，新模型默认「待定价」，需 finance 定价并上架后才对用户展示。</p>
+    <div class="flow"><span class="step">GET /v1/models</span><span class="arr">→</span><span class="step">staging</span><span class="arr">→</span><span class="step">models(draft/待定价)</span><span class="arr">→</span><span class="step">finance 定价上架</span></div>`});
+  done();
+}
+
+/* ============ finance 定价（职责分离） ============ */
+section({id:'pricing', group:'四、核心流程', icon:'🏷️', title:'finance 定价与上架', demo:true,
+  sub:'仅 finance 可配置对用户展示价并上架；接触不到上游凭证（职责分离）',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <div class="note ${can('price.manage')?'':'warn'} small">${can('price.manage')?'当前视角具备 <code class="inline">price.manage</code>，可定价上架。':'当前视角无 <code class="inline">price.manage</code>（仅 finance 可定价）。可切换顶栏视角为「财务」体验。'}</div>
+      <div id="ptbl"></div>
+      <div class="note small">定价链只读目录字段、写展示价；无法读取厂商凭证。上架(active)后才对用户前台可见。</div>
+    </div>`;
+    const render=()=>{
+      const list = DB.models.slice().sort((a,b)=> (a.status==='pending_price'?0:1)-(b.status==='pending_price'?0:1));
+      $('#ptbl').innerHTML = `<table>
+        <tr><th>厂商</th><th>模型</th><th>状态</th><th class="right">输入价/1M</th><th class="right">输出价/1M</th><th></th></tr>
+        ${list.map(m=>`<tr>
+          <td>${providerName(m.providerId)}</td>
+          <td class="mono">${esc(m.modelName)}</td>
+          <td>${statusBadge(m.status)}</td>
+          <td class="right mono">${m.inputPriceMicro?usd(m.inputPriceMicro):'<span class="muted">未定价</span>'}</td>
+          <td class="right mono">${m.outputPriceMicro?usd(m.outputPriceMicro):(m.capability==='embedding'?'-':'<span class="muted">未定价</span>')}</td>
+          <td class="right">
+            <button class="btn sm" data-price="${m.id}">定价</button>
+            ${m.status==='active'?`<button class="btn sm" data-off="${m.id}">下架</button>`:`<button class="btn sm primary" data-on="${m.id}">上架</button>`}
+          </td></tr>`).join('')}
+      </table>`;
+      $$('#ptbl [data-price]').forEach(b=> b.onclick=()=> setPrice(b.dataset.price, render));
+      $$('#ptbl [data-on]').forEach(b=> b.onclick=()=> publish(b.dataset.on, true, render));
+      $$('#ptbl [data-off]').forEach(b=> b.onclick=()=> publish(b.dataset.off, false, render));
+    };
+    render();
+  }});
+function setPrice(mid, done){
+  if(!guard('price.manage')) return;
+  const m = DB.models.find(x=>x.id===mid);
+  const body=document.createElement('div');
+  body.innerHTML = field('in','输入价(USD / 1M token)',`<input class="inp" value="${m.inputPriceMicro? (m.inputPriceMicro/MICRO):''}" placeholder="如 2.5">`)
+    + field('out','输出价(USD / 1M token)',`<input class="inp" value="${m.outputPriceMicro? (m.outputPriceMicro/MICRO):''}" placeholder="如 10">`);
+  openModal({title:'配置展示价 · '+m.modelName, body, okText:'保存', onOk:(root)=>{
+    const d = validate(root,[
+      {name:'in', rules:[R.required('请填输入价'), R.number, v=>parseFloat(v)>=0||'不能为负']},
+      {name:'out', rules:[R.number, v=>(v===''||parseFloat(v)>=0)||'不能为负']},
+    ]);
+    if(!d) return false;
+    m.inputPriceMicro = parseUsdToMicro(d.in);
+    m.outputPriceMicro = d.out===''?0:parseUsdToMicro(d.out);
+    m.pricedBy='u_fin'; m.pricedAt=todayStr();
+    if(m.status==='draft') m.status='pending_price';
+    save(); toast('展示价已保存','ok'); done();
+  }});
+}
+function publish(mid, on, done){
+  if(!guard('price.manage')) return;
+  const m = DB.models.find(x=>x.id===mid);
+  if(on && !m.inputPriceMicro){ toast('上架前必须先配置展示价','err'); return; }
+  m.status = on?'active':'offline';
+  save(); toast(on?'已上架，用户前台可见':'已下架','ok'); done();
+}
+
+/* ============ 配置化 Connector 引擎 ============ */
+section({id:'connector', group:'五、用量拉取', icon:'🔌', title:'配置化 Connector 引擎', demo:true,
+  sub:'接入新厂商=填一份 JSON 配置；通用引擎解释执行。含 Schema 校验 + Dry-run 预览',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <p class="small">把「接一个厂商」从写代码变成填配置。引擎只认统一字段，接新厂商零代码改动；签名类等极少数厂商用「命名策略」兜底。</p>
+      <div class="toolbar">
+        <label class="small muted">厂商</label>
+        <select class="inp" style="width:180px" id="cprov">${DB.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>
+        <div class="spacer"></div>
+        <button class="btn" id="cvalidate">① 校验配置</button>
+        <button class="btn primary" id="cdry">② 测试拉取(Dry-run)</button>
+        <button class="btn ok" id="csave">保存</button>
+      </div>
+      <textarea class="inp mono" id="cjson" style="height:280px;white-space:pre" spellcheck="false"></textarea>
+      <div id="cout"></div>
+    </div>`;
+    const load=()=>{ const pid=$('#cprov').value; $('#cjson').value = DB.connectors[pid] || defaultConnector(findProvider(pid)); $('#cout').innerHTML=''; };
+    $('#cprov').onchange = load;
+    $('#cvalidate').onclick = ()=>{
+      const r = validateConnector($('#cjson').value);
+      $('#cout').innerHTML = r.ok? `<div class="note small">✅ 配置合法。检测到端点 <code class="inline">${esc(r.cfg.request.url)}</code>，分页类型 <code class="inline">${esc(r.cfg.pagination?.type||'none')}</code>，成本策略 <code class="inline">${esc(r.cfg.cost_strategy)}</code>。</div>`
+        : `<div class="note danger small">❌ ${esc(r.err)}</div>`;
+    };
+    $('#cdry').onclick = ()=>{
+      const r = validateConnector($('#cjson').value);
+      if(!r.ok){ $('#cout').innerHTML=`<div class="note danger small">❌ 先修正配置：${esc(r.err)}</div>`; return; }
+      const sample = sampleResponse();
+      const norm = runConnector(r.cfg, sample);
+      $('#cout').innerHTML = `<h4>Dry-run：用样例响应按 response_map 归一化（只解析不入库）</h4>
+        <div class="grid c2">
+          <div><div class="small muted">厂商样例响应</div><pre style="max-height:220px">${esc(JSON.stringify(sample,null,2))}</pre></div>
+          <div><div class="small muted">归一化结果 → usage_daily</div><pre style="max-height:220px">${esc(JSON.stringify(norm,null,2))}</pre></div>
+        </div>
+        <div class="note small">归属：<code class="inline">key_id</code> 反查 user_provider_keys → user_id；算钱：按展示价 × token。</div>`;
+    };
+    $('#csave').onclick = ()=>{
+      if(!guard('system.config')) return;
+      const r = validateConnector($('#cjson').value);
+      if(!r.ok){ toast('配置非法，无法保存：'+r.err,'err'); return; }
+      const pid=$('#cprov').value; DB.connectors[pid]=$('#cjson').value; findProvider(pid).connectorValidated=true;
+      save(); toast('Connector 配置已保存并标记通过','ok');
+    };
+    load();
+  }});
+function defaultConnector(p){
+  return JSON.stringify({
+    provider_code:p.code, auth:{type:"bearer", token_ref:"credential:"+p.code},
+    request:{method:"GET", url:(p.baseUrl||"https://api.example.com")+"/v1/organization/usage/completions",
+      query:{start_time:"{{range_start_epoch}}", bucket_width:"1d", group_by:["api_key_id","model"]}},
+    pagination:{type:"cursor", cursor_path:"$.next_page", cursor_param:"page"},
+    response_map:{list_path:"$.data[*].results[*]", date_from:"$.data[*].start_time",
+      fields:{key_id:"api_key_id", model:"model", input_tokens:"input_tokens", output_tokens:"output_tokens", requests:"num_model_requests"}},
+    date_format:{type:"unix_seconds"}, cost_strategy:"display_price"
+  }, null, 2);
+}
+function validateConnector(text){
+  let cfg; try{ cfg = JSON.parse(text); }catch(e){ return {ok:false, err:'JSON 解析失败：'+e.message}; }
+  if(!cfg.request || !cfg.request.url) return {ok:false, err:'缺少 request.url'};
+  if(!cfg.response_map || !cfg.response_map.list_path) return {ok:false, err:'缺少 response_map.list_path'};
+  if(!cfg.response_map.fields || !cfg.response_map.fields.key_id) return {ok:false, err:'response_map.fields 必须包含 key_id（用量归属锚点）'};
+  const allowed=['bearer','header','query','signed_v1']; 
+  if(cfg.auth && !allowed.includes(cfg.auth.type)) return {ok:false, err:'auth.type 必须是命名策略之一：'+allowed.join(' / ')};
+  return {ok:true, cfg};
+}
+function sampleResponse(){
+  return {data:[{start_time:Math.floor(Date.now()/1000)-86400, end_time:Math.floor(Date.now()/1000),
+    results:[
+      {input_tokens:12000, output_tokens:3400, num_model_requests:18, api_key_id:"key_abc123", model:"gpt-4o"},
+      {input_tokens:500, output_tokens:120, num_model_requests:2, api_key_id:"key_abc123", model:"gpt-4o-mini"}
+    ]}], next_page:null};
+}
+function runConnector(cfg, resp){
+  // 极简 JSONPath：仅支持 $.data[*].results[*] 这类样例
+  const out=[];
+  const f = cfg.response_map.fields;
+  (resp.data||[]).forEach(bucket=>{
+    const date = new Date((bucket.start_time||0)*1000).toISOString().slice(0,10);
+    (bucket.results||[]).forEach(r=>{
+      const keyId = r[f.key_id];
+      const key = DB.keys.find(k=>k.upstreamKeyId===keyId);
+      out.push({usage_date:date, key_id:keyId, attributed_user: key?userLabel(key.userId):'(未归属→告警)',
+        model:r[f.model], input_tokens:r[f.input_tokens], output_tokens:r[f.output_tokens], requests:r[f.requests], cost_strategy:cfg.cost_strategy});
+    });
+  });
+  return out;
+}
+
+/* ============ 用量拉取机制（说明 + 交互模拟） ============ */
+section({id:'mechanism', group:'五、用量拉取', icon:'⚙️', title:'按 Key 拉取消耗（机制）',
+  sub:'发Key记 api_key_id → Admin Key 按 group_by=api_key_id 拉取 → 归属+算钱 → UPSERT → 聚合展示',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <h3>数据旅程</h3>
+      <div class="timeline">
+        <div class="ev done"><b>① 发 Key 埋锚点</b><div class="small muted">审核通过时记录厂商 <code class="inline">api_key_id</code> 到 user_provider_keys（明文 Key 加密存）。</div></div>
+        <div class="ev done"><b>② 后台定时拉取</b><div class="small muted">Cron 用 Admin Key 调 <code class="inline">/v1/organization/usage/completions</code>，<code class="inline">group_by=api_key_id,model</code>，<code class="inline">bucket_width=1d</code>。</div></div>
+        <div class="ev done"><b>③ 归一化 + 归属 + 算钱</b><div class="small muted">api_key_id → user_id；cost = tokens × <b>展示价</b>。</div></div>
+        <div class="ev done"><b>④ UPSERT usage_daily</b><div class="small muted">唯一键 (user,provider,model,date)，幂等；反复拉当天不会重复累加。</div></div>
+        <div class="ev"><b>⑤ 聚合展示</b><div class="small muted">日/月/年只是对 usage_daily 换时间维度 group by。</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>请求样例（OpenAI 兼容）</h3>
+<pre>GET /v1/organization/usage/completions
+  ?start_time=1723248000
+  &bucket_width=1d
+  &group_by=api_key_id
+  &group_by=model
+Authorization: Bearer &lt;ADMIN_KEY&gt;   # 必须 Admin Key(api.usage.read)</pre>
+      <div class="note warn small">⚠️ 不加 <code class="inline">group_by=api_key_id</code>，返回的 api_key_id 为 null，就无法拆分到用户 —— 一人一 Key + 记录 key_id 是能拆分的前提。</div>
+    </div>
+    <div class="card">
+      <h3>幂等 UPSERT</h3>
+<pre>INSERT INTO usage_daily (user_id, provider_id, model, usage_date,
+  input_tokens, output_tokens, requests, cost_micro)
+VALUES (...)
+ON CONFLICT (user_id, provider_id, model, usage_date)
+DO UPDATE SET input_tokens=EXCLUDED.input_tokens,
+  output_tokens=EXCLUDED.output_tokens, requests=EXCLUDED.requests,
+  cost_micro=EXCLUDED.cost_micro, synced_at=now();</pre>
+      <table>
+        <tr><th>坑</th><th>对策</th></tr>
+        <tr><td>用量延迟(T+1)</td><td>UI 标注「数据延迟」；契合手动充值而非实时扣费</td></tr>
+        <tr><td>金额精度</td><td>展示价×token 给用户看；对账成本另用 Costs API</td></tr>
+        <tr><td>分页</td><td>按 next_page 游标翻完</td></tr>
+        <tr><td>未归属 key_id</td><td>告警，通常是漏记 upstream_key_id</td></tr>
+      </table>
+      <p class="small muted">👉 想看配置化落地，见「配置化 Connector 引擎」章节的 Dry-run。</p>
+    </div>`;
+  }});
+
+/* ============ 账号用量预警（阈值 → 通知所有管理员） ============ */
+function adminRecipients(roles){ return DB.users.filter(u=>roles.includes(u.role) && u.status!=='deleted'); }
+function periodKeyFor(rule){ return rule.period==='day' ? daysAgo(0) : todayStr().slice(0,7); }
+function userConsumption(userId, rule){
+  const pk = periodKeyFor(rule);
+  return DB.usageDaily.filter(x=> x.userId===userId && (rule.period==='day' ? x.date===pk : x.date.slice(0,7)===pk))
+                      .reduce((s,x)=>s+x.costMicro,0);
+}
+function runAlertCheck(){
+  const results=[];
+  DB.alertRules.filter(r=>r.enabled).forEach(rule=>{
+    DB.users.filter(u=>u.role==='user' && u.status!=='deleted').forEach(u=>{
+      const c = userConsumption(u.id, rule);
+      if(c >= rule.amountMicro){
+        const pk = periodKeyFor(rule);
+        const key = rule.id+'|'+u.id+'|'+pk;
+        if(DB.alertsFired.some(f=>f.key===key)){
+          results.push({rule,u,c,pk,status:'repeated'});
+        }else{
+          const recips = adminRecipients(rule.notifyRoles);
+          recips.forEach(a=> DB.notifications.unshift({id:uid('n'), userId:a.id, type:'usage_alert',
+            title:'⚠ 用量预警：'+u.email,
+            content:`${u.email} 的${rule.period==='day'?'当日':'本月'}消耗已达 ${usd(c)}（阈值 ${usd(rule.amountMicro)}），规则「${rule.name}」`,
+            read:false, at:todayStr()}));
+          DB.alertsFired.unshift({key, ruleId:rule.id, ruleName:rule.name, userId:u.id, periodKey:pk,
+            consumptionMicro:c, thresholdMicro:rule.amountMicro, notified:recips.map(a=>a.id), at:todayStr()});
+          DB.auditLogs.unshift({id:uid('a'), actor:'system', action:'usage_alert.fire', target:u.id, ip:'-', at:todayStr()});
+          results.push({rule,u,c,pk,status:'new', recips:recips.length});
+        }
+      }
+    });
+  });
+  save();
+  return results;
+}
+section({id:'alerts', group:'五、用量拉取', icon:'🚨', title:'账号用量预警', demo:true,
+  sub:'消耗达阈值 → 通知所有管理员；支持日/月规则、去重（同周期只通知一次）与预警历史',
+  render(el){
+    el.innerHTML = `
+    <div class="card">
+      <p class="small">生产环境中，<b>每次用量拉取(usage sync)完成后自动运行预警检查</b>：对每个用户按启用的规则评估当期消耗，达到阈值即向指定角色的<strong>全部管理员</strong>推送站内信（并可扩展邮件/企业微信·飞书 Webhook）。同一「规则×用户×周期」只通知一次，避免刷屏。</p>
+      <div class="flow">
+        <span class="step">用量拉取完成</span><span class="arr">→</span>
+        <span class="step">按规则评估当期消耗</span><span class="arr">→</span>
+        <span class="step">达阈值?</span><span class="arr">→</span>
+        <span class="step">去重检查</span><span class="arr">→</span>
+        <span class="step">通知所有管理员</span><span class="arr">→</span>
+        <span class="step">记入预警历史+审计</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar"><h3 style="margin:0">预警规则</h3><div class="spacer"></div>
+        <button class="btn" id="arun">▶ 运行预警检查</button>
+        <button class="btn primary" id="aadd">+ 新建规则</button>
+      </div>
+      <div id="artable"></div>
+      <div class="note small">配置规则需权限点 <code class="inline">system.config</code>（super_admin）。阈值以微单位整数存储；通知对象按角色展开为具体管理员账号。</div>
+    </div>
+    <div id="aresult"></div>
+    <div class="card">
+      <h3>预警历史（已发送通知）</h3>
+      <div id="ahist"></div>
+    </div>`;
+
+    const renderRules = ()=>{
+      $('#artable').innerHTML = DB.alertRules.length ? `<table>
+        <tr><th>规则</th><th>范围</th><th>周期</th><th class="right">阈值</th><th>通知对象(角色)</th><th>状态</th><th></th></tr>
+        ${DB.alertRules.map(r=>`<tr>
+          <td><b>${esc(r.name)}</b></td>
+          <td>按${r.scope==='user'?'用户':r.scope}</td>
+          <td>${r.period==='day'?'当日':'本月'}</td>
+          <td class="right mono">${usd(r.amountMicro)}</td>
+          <td class="small">${r.notifyRoles.map(x=>ROLE_LABEL[x]).join('、')}<div class="muted">→ ${adminRecipients(r.notifyRoles).length} 位管理员</div></td>
+          <td>${r.enabled?'<span class="badge b-green">启用</span>':'<span class="badge b-gray">停用</span>'}</td>
+          <td class="right">
+            <button class="btn sm" data-edit="${r.id}">编辑</button>
+            <button class="btn sm" data-toggle="${r.id}">${r.enabled?'停用':'启用'}</button>
+            <button class="btn sm danger" data-del="${r.id}">删除</button>
+          </td></tr>`).join('')}
+      </table>` : '<p class="muted small">暂无规则</p>';
+      $$('#artable [data-edit]').forEach(b=> b.onclick=()=> editRule(b.dataset.edit, refresh));
+      $$('#artable [data-toggle]').forEach(b=> b.onclick=()=>{ if(!guard('system.config'))return; const r=DB.alertRules.find(x=>x.id===b.dataset.toggle); r.enabled=!r.enabled; save(); toast('规则已'+(r.enabled?'启用':'停用'),'ok'); refresh(); });
+      $$('#artable [data-del]').forEach(b=> b.onclick=()=>{ if(!guard('system.config'))return; DB.alertRules=DB.alertRules.filter(x=>x.id!==b.dataset.del); save(); toast('规则已删除','ok'); refresh(); });
+    };
+    const renderHist = ()=>{
+      $('#ahist').innerHTML = DB.alertsFired.length ? `<table>
+        <tr><th>时间</th><th>规则</th><th>用户</th><th>周期</th><th class="right">消耗/阈值</th><th>已通知</th></tr>
+        ${DB.alertsFired.slice(0,20).map(f=>`<tr>
+          <td class="small">${f.at}</td>
+          <td class="small">${esc(f.ruleName)}</td>
+          <td>${esc(userLabel(f.userId))}</td>
+          <td class="mono small">${f.periodKey}</td>
+          <td class="right mono">${usd(f.consumptionMicro)} <span class="muted">/ ${usd(f.thresholdMicro)}</span></td>
+          <td class="small">${f.notified.length} 位管理员</td>
+        </tr>`).join('')}
+      </table>` : '<p class="muted small">暂无预警记录，点击「运行预警检查」试试。</p>';
+    };
+    const refresh = ()=>{ renderRules(); renderHist(); };
+
+    $('#arun').onclick = ()=>{
+      const res = runAlertCheck();
+      const fresh = res.filter(r=>r.status==='new');
+      const rep = res.filter(r=>r.status==='repeated');
+      $('#aresult').innerHTML = `<div class="card">
+        <h3>本次检查结果</h3>
+        <div class="grid c3">
+          <div class="kpi"><div class="l">命中阈值</div><div class="v">${res.length}</div></div>
+          <div class="kpi"><div class="l">新触发(已通知)</div><div class="v" style="color:#dc2626">${fresh.length}</div></div>
+          <div class="kpi"><div class="l">已通知过(去重)</div><div class="v" style="color:#d97706">${rep.length}</div></div>
+        </div>
+        ${res.length? `<table style="margin-top:8px"><tr><th>用户</th><th>规则</th><th>周期</th><th class="right">消耗</th><th class="right">阈值</th><th>结果</th></tr>
+          ${res.map(r=>`<tr><td>${esc(r.u.email)}</td><td class="small">${esc(r.rule.name)}</td><td class="mono small">${r.pk}</td><td class="right mono">${usd(r.c)}</td><td class="right mono">${usd(r.rule.amountMicro)}</td><td>${r.status==='new'?`<span class="badge b-red">新触发 → 通知${r.recips}位管理员</span>`:'<span class="badge b-amber">本周期已通知</span>'}</td></tr>`).join('')}
+        </table>` : '<p class="muted small">没有用户达到任一阈值。可下调阈值或等用量累积。</p>'}
+        <div class="note small">💡 再次运行会看到相同命中变为「本周期已通知」（去重生效）；跨到新的日/月周期才会重新通知。</div>
+      </div>`;
+      renderHist();
+      if(fresh.length) toast(`新触发 ${fresh.length} 条预警，已通知全部管理员`,'ok');
+      else if(res.length) toast('命中阈值，但本周期均已通知过（去重）','info');
+      else toast('本次无预警命中','info');
+    };
+    $('#aadd').onclick = ()=> editRule(null, refresh);
+    refresh();
+  }});
+function editRule(id, done){
+  if(!guard('system.config')) return;
+  const r = id ? DB.alertRules.find(x=>x.id===id) : {name:'', period:'day', amountMicro:1000000, notifyRoles:['super_admin','admin'], enabled:true, scope:'user'};
+  const body=document.createElement('div');
+  const roleChk = (code)=>`<label style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:13px"><input type="checkbox" class="nr" value="${code}" ${r.notifyRoles.includes(code)?'checked':''}> ${ROLE_LABEL[code]}</label>`;
+  body.innerHTML =
+    field('name','规则名称',`<input class="inp" value="${esc(r.name)}" placeholder="如 单用户日消耗预警">`)
+    + field('period','统计周期',`<select class="inp"><option value="day" ${r.period==='day'?'selected':''}>当日消耗</option><option value="month" ${r.period==='month'?'selected':''}>本月消耗</option></select>`)
+    + field('amount','阈值(USD)',`<input class="inp" value="${r.amountMicro/MICRO}" placeholder="如 5">`,'达到或超过即触发')
+    + `<div class="field"><label>通知对象（角色 → 展开为全部管理员）</label><div>${['super_admin','admin','finance','support'].map(roleChk).join('')}</div></div>`;
+  openModal({title: id?'编辑预警规则':'新建预警规则', body, okText:'保存', onOk:(root)=>{
+    const d = validate(root,[
+      {name:'name', rules:[R.required('请输入规则名称')]},
+      {name:'amount', rules:[R.required('请输入阈值'), R.number, R.positive]},
+    ]);
+    if(!d) return false;
+    const roles = $$('.nr', root).filter(c=>c.checked).map(c=>c.value);
+    if(!roles.length){ toast('请至少选择一个通知角色','err'); return false; }
+    const period = root.querySelector('[data-field=period] .inp').value;
+    if(id){ r.name=d.name; r.period=period; r.amountMicro=parseUsdToMicro(d.amount); r.notifyRoles=roles; }
+    else{ DB.alertRules.push({id:uid('ar'), name:d.name, scope:'user', period, amountMicro:parseUsdToMicro(d.amount), notifyRoles:roles, enabled:true}); }
+    save(); toast('规则已保存','ok'); done();
+  }});
+}
+
+/* ============ 数据库 Schema ============ */
+section({id:'schema', group:'六、设计参考', icon:'🗄️', title:'数据库 Schema（完整 DDL）',
+  sub:'PostgreSQL；金额微单位整数；凭证/Key 密文存储',
+  render(el){
+    el.innerHTML = `
+    <div class="card"><h3>用户与权限</h3><pre>${esc(`CREATE TABLE users (
+  id BIGSERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, phone TEXT,
+  password_hash TEXT NOT NULL, nickname TEXT,
+  balance_micro BIGINT NOT NULL DEFAULT 0,       -- 微单位整数
+  status TEXT NOT NULL DEFAULT 'active',          -- pending|active|suspended|banned|deleted
+  last_login_at TIMESTAMPTZ, created_by BIGINT REFERENCES users(id),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(), deleted_at TIMESTAMPTZ);
+
+CREATE TABLE roles (id BIGSERIAL PRIMARY KEY, code TEXT UNIQUE, name TEXT);
+CREATE TABLE permissions (id BIGSERIAL PRIMARY KEY, code TEXT UNIQUE, name TEXT);
+CREATE TABLE role_permissions (role_id BIGINT, permission_id BIGINT, PRIMARY KEY(role_id,permission_id));
+CREATE TABLE user_roles (user_id BIGINT, role_id BIGINT, PRIMARY KEY(user_id,role_id));
+CREATE TABLE user_sessions (id BIGSERIAL PRIMARY KEY, user_id BIGINT, token_hash TEXT,
+  ip INET, user_agent TEXT, created_at TIMESTAMPTZ, revoked_at TIMESTAMPTZ);
+CREATE TABLE audit_logs (id BIGSERIAL PRIMARY KEY, actor_id BIGINT, action TEXT,
+  target_type TEXT, target_id TEXT, before_json JSONB, after_json JSONB, ip INET,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());`)}</pre></div>
+    <div class="card"><h3>厂商 / 模型（目录与价格拆分）</h3><pre>${esc(`CREATE TABLE providers (
+  id BIGSERIAL PRIMARY KEY, code TEXT UNIQUE, name TEXT, logo_url TEXT,
+  base_url TEXT, cred_ciphertext BYTEA, cred_nonce BYTEA, cred_prefix TEXT,
+  api_scope TEXT DEFAULT 'restrictable',  -- restrictable:一个厂商一个API,可按模型限制 | universal:所有模型共用一个通用API
+  models_synced_at TIMESTAMPTZ, status TEXT DEFAULT 'active');
+
+CREATE TABLE models (
+  id BIGSERIAL PRIMARY KEY, provider_id BIGINT REFERENCES providers(id),
+  model_name TEXT, context_length INT, capability TEXT,
+  input_price_micro BIGINT, output_price_micro BIGINT,   -- 展示价:仅 finance 可写
+  status TEXT DEFAULT 'draft',   -- draft|pending_price|active|offline
+  source TEXT DEFAULT 'synced', priced_by BIGINT, priced_at TIMESTAMPTZ,
+  UNIQUE(provider_id, model_name));
+
+CREATE TABLE model_costs (   -- 上游成本(敏感,仅 super_admin/finance 可读)
+  model_id BIGINT PRIMARY KEY REFERENCES models(id),
+  cost_input_micro BIGINT, cost_output_micro BIGINT, updated_at TIMESTAMPTZ);
+
+CREATE TABLE model_sync_staging (id BIGSERIAL PRIMARY KEY, provider_id BIGINT,
+  model_name TEXT, context_length INT, capability TEXT, raw_json JSONB, synced_at TIMESTAMPTZ);`)}</pre></div>
+    <div class="card"><h3>申请 / Key / 用量 / 充值</h3><pre>${esc(`CREATE TABLE api_applications (id BIGSERIAL PRIMARY KEY, user_id BIGINT, provider_id BIGINT,
+  status TEXT DEFAULT 'pending', note TEXT, reviewer_id BIGINT,
+  created_at TIMESTAMPTZ, approved_at TIMESTAMPTZ);
+
+CREATE TABLE user_provider_keys (id BIGSERIAL PRIMARY KEY, user_id BIGINT, provider_id BIGINT,
+  key_ciphertext BYTEA NOT NULL, key_nonce BYTEA NOT NULL, key_prefix TEXT,
+  upstream_key_id TEXT,          -- 用量归属锚点
+  upstream_project TEXT, status TEXT DEFAULT 'active',
+  created_at TIMESTAMPTZ, UNIQUE(user_id, provider_id));   -- 一个用户 × 一个厂商 = 一个 Key
+
+-- Key 可访问模型 allowlist（空=不限制，可调用该厂商全部已上架模型）
+-- universal 厂商：厂商侧一个 API 覆盖全部模型，此表用于模型准入控制
+CREATE TABLE key_model_access (
+  key_id BIGINT REFERENCES user_provider_keys(id) ON DELETE CASCADE,
+  model_id BIGINT REFERENCES models(id),
+  PRIMARY KEY(key_id, model_id));
+
+CREATE TABLE provider_usage_configs (id BIGSERIAL PRIMARY KEY, provider_id BIGINT,
+  connector_json JSONB, schema_version INT DEFAULT 1, is_validated BOOL DEFAULT false,
+  version INT DEFAULT 1, last_synced_at TIMESTAMPTZ, enabled BOOL DEFAULT true);
+
+CREATE TABLE usage_daily (id BIGSERIAL PRIMARY KEY, user_id BIGINT, provider_id BIGINT,
+  model TEXT, usage_date DATE, input_tokens BIGINT, output_tokens BIGINT,
+  requests BIGINT, cost_micro BIGINT, synced_at TIMESTAMPTZ,
+  UNIQUE(user_id, provider_id, model, usage_date));   -- 幂等 UPSERT
+
+CREATE TABLE usage_sync_runs (id BIGSERIAL PRIMARY KEY, provider_id BIGINT,
+  range_start DATE, range_end DATE, status TEXT, rows_upserted INT, error TEXT,
+  started_at TIMESTAMPTZ, finished_at TIMESTAMPTZ);
+
+CREATE TABLE recharge_orders (id BIGSERIAL PRIMARY KEY, user_id BIGINT,
+  amount_micro BIGINT, channel TEXT DEFAULT 'manual', operator_id BIGINT, remark TEXT,
+  created_at TIMESTAMPTZ);
+
+CREATE TABLE notifications (id BIGSERIAL PRIMARY KEY, user_id BIGINT, type TEXT,
+  title TEXT, content TEXT, is_read BOOL DEFAULT false, created_at TIMESTAMPTZ);
+
+-- 用量预警：规则 + 已触发去重记录
+CREATE TABLE alert_rules (id BIGSERIAL PRIMARY KEY, name TEXT, scope TEXT DEFAULT 'user',
+  period TEXT NOT NULL,              -- day | month
+  amount_micro BIGINT NOT NULL,      -- 阈值(微单位)
+  notify_roles TEXT[] NOT NULL,      -- 通知角色, 展开为全部对应管理员
+  enabled BOOL DEFAULT true, created_at TIMESTAMPTZ);
+
+CREATE TABLE alerts_fired (id BIGSERIAL PRIMARY KEY, rule_id BIGINT, user_id BIGINT,
+  period_key TEXT,                   -- 如 2026-08-10 或 2026-08
+  consumption_micro BIGINT, threshold_micro BIGINT, notified_admins BIGINT[],
+  fired_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE(rule_id, user_id, period_key));   -- 同周期只通知一次(去重)
+
+-- 客服工单/消息：用户与客服的双向会话
+CREATE TABLE messages (id BIGSERIAL PRIMARY KEY,
+  user_id BIGINT NOT NULL REFERENCES users(id),   -- 会话归属的终端用户
+  direction TEXT NOT NULL,           -- from_user(用户发) | to_user(客服回复)
+  staff_id BIGINT REFERENCES users(id),           -- 回复的客服/管理员(to_user 时)
+  content TEXT NOT NULL, is_read BOOL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now());`)}</pre></div>`;
+  }});
+
+/* ============ API + 页面 ============ */
+section({id:'api', group:'六、设计参考', icon:'🔗', title:'API 清单与前端页面',
+  render(el){
+    el.innerHTML = `
+    <div class="card"><h3>核心 API</h3><pre>${esc(`# 认证
+POST /auth/register     POST /auth/login     POST /auth/logout
+# 用户端
+GET  /providers         GET /models
+POST /applications                          # 申请
+GET  /me/keys                               # 我的Key(打码)
+GET  /me/usage?range=day|month|year         # 用量
+GET  /me/recharges                          # 充值流水
+GET  /me/notifications                      # 通知
+GET  /me/messages    POST /me/messages      # 客服消息(查看/发给客服)
+# 管理后台(需权限点)
+GET   /admin/users            POST /admin/users
+PATCH /admin/users/:id/status               # 冻结/封禁/恢复
+POST  /admin/users/:id/roles                # 分配角色/权限 (super_admin)
+POST  /admin/users/:id/recharge             # 手动上分/扣减 (recharge.manage)
+GET   /admin/users/:id/messages             # 查看用户会话
+POST  /admin/users/:id/messages             # 客服回复用户 (message.send)
+POST  /admin/applications/:id/approve|reject
+POST  /admin/keys/:id/revoke
+PATCH /admin/keys/:id/model-access          # 设置Key可访问模型allowlist (key.issue)
+POST  /admin/providers        PUT /admin/providers/:id/credential  (super_admin)
+POST  /admin/providers/:id/models/sync      # 1:1 拉取模型 (model.sync)
+PUT   /admin/models/:id/price               # 展示价+上架 (price.manage)
+GET   /admin/models/:id/cost                # 成本 (cost.read)
+CRUD  /admin/usage-configs    POST /admin/usage/sync
+GET   /admin/audit-logs                     # 审计 (audit.read)`)}</pre></div>
+    <div class="card"><h3>前端页面清单</h3>
+      <div class="grid c2">
+        <div><h4>用户端</h4><ul class="clean small"><li>注册/登录</li><li>厂商与模型列表</li><li>模型详情(申请按钮)</li><li>控制台(日/月/年用量图)</li><li>我的 Key</li><li>充值记录</li><li>客服消息(与客服对话)</li><li>通知中心</li></ul></div>
+        <div><h4>管理后台</h4><ul class="clean small"><li>仪表盘</li><li>用户管理(列表+详情Tab+客服回复)</li><li>管理员与权限</li><li>申请审核</li><li>Key 管理</li><li>厂商/模型/价格</li><li>充值与流水</li><li>用量拉取监控</li><li>审计日志</li><li>系统/Connector 配置</li></ul></div>
+      </div>
+    </div>`;
+  }});
+
+/* ============ 安全 + 运营(通知/审计/对账/告警) — 补全 ============ */
+section({id:'security', group:'六、设计参考', icon:'🛡️', title:'安全设计与运营补全',
+  sub:'凭证隔离、字段级授权、通知系统、审计、余额对账、告警',
+  render(el){
+    el.innerHTML = `
+    <div class="card"><h3>安全</h3>
+      <table>
+        <tr><th>项</th><th>方案</th></tr>
+        <tr><td>上游 Key/凭证</td><td>AES-256-GCM 加密存密文+nonce；主密钥放环境变量/KMS；仅展示打码前缀；服务端解密不落日志</td></tr>
+        <tr><td>密码</td><td>Argon2id / bcrypt 哈希</td></tr>
+        <tr><td>会话</td><td>Token 哈希入库，支持强制下线；资金/封禁操作可选 2FA</td></tr>
+        <tr><td>字段级授权</td><td>序列化器默认排除敏感字段；非 super_admin 只返回 cred_prefix；前台 /models 固定字段白名单</td></tr>
+        <tr><td>资金</td><td>上分/扣减走事务+幂等，禁止裸更新余额；扣减后不为负</td></tr>
+      </table>
+      <div class="note danger small">防泄露三原则：能拉模型 ≠ 能看凭证；能定价 ≠ 能看凭证；能看模型 ≠ 能看成本。成本放独立表，前台 join 不到。</div>
+    </div>
+    <div class="card"><h3>通知系统（补全）</h3>
+      <table><tr><th>触发点</th><th>渠道</th><th>接收方</th></tr>
+        <tr><td>用户提交申请</td><td>邮件 / 企业微信·飞书·Telegram Webhook + 后台待办</td><td>管理员</td></tr>
+        <tr><td>申请通过/驳回</td><td>站内信 + 邮件</td><td>用户</td></tr>
+        <tr><td>Key 发放</td><td>站内信 + 邮件</td><td>用户</td></tr>
+        <tr><td><b>客服回复用户消息</b></td><td>站内信(通知中心) + 客服消息会话</td><td>用户</td></tr>
+        <tr><td>余额不足/欠费</td><td>站内信 + 邮件</td><td>用户 + 财务</td></tr>
+        <tr><td><b>用量达阈值(日/月)</b></td><td>站内信 + 邮件/企业微信·飞书 Webhook</td><td><b>全部管理员</b>(按规则角色)</td></tr>
+        <tr><td>拉取失败/未归属 key</td><td>告警(邮件/IM)</td><td>运维</td></tr>
+      </table>
+    </div>
+    <div class="card"><h3>审计 / 对账 / 告警（补全）</h3>
+      <ul class="clean small">
+        <li><b>审计</b>：敏感操作全量写 audit_logs（actor、action、target、前后值、IP、时间）；仅 super_admin 可读。</li>
+        <li><b>对账</b>：定期用厂商 Costs API 取账单金额，与本地 usage_daily(展示价) 对比，生成毛利与差异报表；据此对用户催费/上分。</li>
+        <li><b>告警</b>：usage_sync_runs 失败重试与回填；出现未归属 key_id、余额为负、拉取超时即告警。</li>
+      </ul>
+      <div id="auditbox"></div>
+    </div>`;
+    if(can('audit.read')){
+      $('#auditbox').innerHTML = `<h4>审计日志（演示）</h4><table><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th><th>IP</th></tr>${DB.auditLogs.slice(0,12).map(a=>`<tr><td class="small">${a.at}</td><td class="small">${esc(userLabel(a.actor)||a.actor)}</td><td class="mono small">${esc(a.action)}</td><td class="mono small">${esc(a.target)}</td><td class="small muted">${a.ip}</td></tr>`).join('')}</table>`;
+    } else {
+      $('#auditbox').innerHTML = `<div class="note warn small">当前视角无 <code class="inline">audit.read</code>，审计日志不可见（仅 super_admin）。</div>`;
+    }
+  }});
+
+/* ============ 验收测试（权限矩阵×接口×字段） ============ */
+section({id:'acceptance', group:'七、交付', icon:'✅', title:'验收测试清单',
+  sub:'重点：越权测试，确保字段级隔离不被绕过',
+  render(el){
+    el.innerHTML = `
+    <div class="card"><h3>权限越权测试（关键）</h3>
+      <table>
+        <tr><th>用例</th><th>期望</th></tr>
+        <tr><td>admin 调用定价接口</td><td>403（定价是 finance）</td></tr>
+        <tr><td>finance 读取厂商凭证字段</td><td>响应中无 cred_ciphertext/明文，仅 cred_prefix</td></tr>
+        <tr><td>support 读取 model_costs</td><td>403（无 cost.read）</td></tr>
+        <tr><td>user 访问 /admin/*</td><td>403</td></tr>
+        <tr><td>前台 /models 返回体</td><td>不含成本、凭证、其他用户字段；仅 active+已定价</td></tr>
+        <tr><td>非 super_admin 读 audit-logs</td><td>403</td></tr>
+        <tr><td>扣减导致余额为负</td><td>拒绝并回滚</td></tr>
+        <tr><td>重复拉取同一天用量</td><td>UPSERT 覆盖，不重复累加</td></tr>
+      </table>
+      <div class="note small">建议做成自动化：每个角色 × 每个接口 × 每个敏感字段的矩阵测试，纳入 CI。</div>
+    </div>
+    <div class="card"><h3>功能验收</h3>
+      <ul class="clean small">
+        <li>厂商新建→配置凭证→1:1 拉取模型→finance 定价上架→前台可见 全链路通过</li>
+        <li>申请→审核→发 Key(记 api_key_id)→通知→用量归属正确</li>
+        <li>日/月/年用量聚合与图表正确；下钻按模型正确</li>
+        <li>手动上分/扣减→余额与流水一致→审计留痕</li>
+        <li>Connector Dry-run 能正确归一化并归属</li>
+      </ul>
+    </div>`;
+  }});
+
+/* ============ 里程碑 + 风险 ============ */
+section({id:'plan', group:'七、交付', icon:'📅', title:'开发里程碑与风险',
+  render(el){
+    el.innerHTML = `
+    <div class="card"><h3>里程碑（交付顺序）</h3>
+      <table>
+        <tr><th>阶段</th><th>内容</th></tr>
+        <tr><td>M0</td><td>脚手架、DB 迁移、认证、RBAC 基座</td></tr>
+        <tr><td>M1</td><td>用户管理体系 + 超级管理员后台 + 审计</td></tr>
+        <tr><td>M2</td><td>厂商/模型管理 + 前台展示 + 定价职责分离</td></tr>
+        <tr><td>M3</td><td>申请→审核→发放 + 通知 + Key 加密</td></tr>
+        <tr><td>M4</td><td>配置化 Connector 引擎 + 用量拉取(先接1-2家) + 报表</td></tr>
+        <tr><td>M5</td><td>手动充值 + 流水 + 对账</td></tr>
+        <tr><td>M6</td><td>联调、安全加固、越权测试、部署</td></tr>
+      </table>
+    </div>
+    <div class="card"><h3>风险与对策</h3>
+      <table>
+        <tr><th>风险</th><th>对策</th></tr>
+        <tr><td>厂商用量 API 粒度/延迟不一</td><td>先接支持按 Key 拆分的厂商；其余先只展示不接用量</td></tr>
+        <tr><td>Key/凭证泄露</td><td>加密存储 + 打码 + 字段级授权 + 审计 + 可吊销</td></tr>
+        <tr><td>超级管理员误操作/锁死</td><td>≥2 名 super_admin 互备，互不可删；资金/封禁二次确认</td></tr>
+        <tr><td>非实时用量被误当计费</td><td>明确「展示+对账」定位，UI 标注延迟</td></tr>
+      </table>
+    </div>
+    <div class="card"><h3>技术栈建议</h3>
+      <table>
+        <tr><th>层</th><th>选型</th></tr>
+        <tr><td>前端</td><td>Next.js + React + TS + Tailwind + shadcn/ui</td></tr>
+        <tr><td>后端</td><td>NestJS(TS) 或 FastAPI(Python)；Cron/队列做拉取</td></tr>
+        <tr><td>数据库/缓存</td><td>PostgreSQL + Redis</td></tr>
+        <tr><td>图表/部署</td><td>Recharts/ECharts；Docker Compose + Nginx + HTTPS</td></tr>
+      </table>
+    </div>`;
+  }});
+
+/* ============ 模块八：交互式前端原型（用户端 + 管理后台） ============ */
+let feChart = null;
+const FE = {app:'user', loggedIn:true, uid:'u_1001', userPage:'catalog', modelId:null, adminPage:'dashboard', adminUserId:null, adminTab:'info', adminRole:'super_admin', msgUserId:null, msgFilter:'all'};
+function feAgg(userId, gran){
+  const rows = DB.usageDaily.filter(x=>x.userId===userId);
+  const bucket = {};
+  rows.forEach(x=>{
+    let key = x.date;
+    if(gran==='month') key = x.date.slice(0,7);
+    if(gran==='year') key = x.date.slice(0,4);
+    bucket[key] = bucket[key] || {cost:0, tok:0, req:0};
+    bucket[key].cost += x.costMicro; bucket[key].tok += x.inputTokens+x.outputTokens; bucket[key].req += x.requests;
+  });
+  let keys = Object.keys(bucket).sort();
+  if(gran==='day') keys = keys.slice(-30);
+  return keys.map(k=>({k, ...bucket[k]}));
+}
+const capLabel = c => ({text:'文本',image:'图像',video:'视频',audio:'语音',embedding:'Embedding'}[c]||c);
+
+section({id:'pages', group:'八、前端页面清单', icon:'🖥️', title:'交互式前端原型',
+  sub:'用户端 与 管理后台 两套完整可点击前端，共享同一份演示数据（含客服消息双向回复）',
+  render(el){
+    if(feChart){ feChart.destroy(); feChart=null; }
+    el.innerHTML = `
+      <div class="fe-switch" id="feSwitch">
+        <button data-app="user">👤 用户端</button>
+        <button data-app="admin">🛠️ 管理后台</button>
+      </div>
+      <div id="feHost"></div>`;
+    $$('#feSwitch button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.app===FE.app);
+      b.onclick=()=>{ FE.app=b.dataset.app; $$('#feSwitch button').forEach(x=>x.classList.toggle('active', x.dataset.app===FE.app)); renderFEApp(); };
+    });
+    renderFEApp();
+  }});
+
+function renderFEApp(){
+  const host = $('#feHost');
+  if(!host) return;
+  if(feChart){ feChart.destroy(); feChart=null; }
+  if(FE.app==='user') renderUserApp(host); else renderAdminApp(host);
+}
+
+/* ---------------- 用户端 ---------------- */
+const USER_NAV = [
+  ['catalog','🗂️','厂商与模型'],
+  ['console','📈','控制台'],
+  ['keys','🔑','我的 Key'],
+  ['recharges','💳','充值记录'],
+  ['messages','💬','客服消息'],
+  ['notifications','🔔','通知中心'],
+];
+function renderUserApp(host){
+  if(!FE.loggedIn){ renderLogin(host); return; }
+  const u = findUser(FE.uid);
+  const unread = DB.notifications.filter(n=>n.userId===FE.uid && !n.read).length;
+  const msgUnread = DB.messages.filter(m=>m.userId===FE.uid && m.direction==='to_user' && !m.read).length;
+  host.innerHTML = `
+  <div class="fe-app">
+    <div class="fe-browserbar"><div class="fe-dots"><i></i><i></i><i></i></div><div class="fe-url">https://console.ai-hub.com/app</div></div>
+    <div class="fe-body">
+      <aside class="fe-side">
+        <div class="fe-logo"><span class="ic">⚡</span><span>AI Hub 控制台</span></div>
+        <nav class="fe-nav">
+          ${USER_NAV.map(n=>{ const bd = n[0]==='notifications'?unread:(n[0]==='messages'?msgUnread:0); return `<a data-p="${n[0]}" class="${FE.userPage===n[0]?'on':''}"><span class="ic">${n[1]}</span><span>${n[2]}</span>${bd?`<span class="badge-dot">${bd}</span>`:''}</a>`; }).join('')}
+        </nav>
+        <div style="margin-top:auto;padding:10px"><button class="btn sm" style="width:100%" id="feLogout">退出登录</button></div>
+      </aside>
+      <div class="fe-main">
+        <div class="fe-top">
+          <div class="fe-h" id="feUserTitle"></div>
+          <div class="fe-user">
+            <span>余额 <b style="color:#16a34a">${usd(u.balanceMicro)}</b></span>
+            <div class="fe-avatar">${esc((u.email[0]||'U').toUpperCase())}</div>
+            <span>${esc(u.email)}</span>
+          </div>
+        </div>
+        <div class="fe-content" id="feUserBody"></div>
+      </div>
+    </div>
+  </div>`;
+  $$('#feHost .fe-nav a').forEach(a=> a.onclick=()=>{ FE.userPage=a.dataset.p; FE.modelId=null; renderUserApp(host); });
+  $('#feLogout').onclick=()=>{ FE.loggedIn=false; renderUserApp(host); };
+  const titles = {catalog:'厂商与模型',model:'模型详情',console:'用量控制台',keys:'我的 Key',recharges:'充值记录',messages:'客服消息',notifications:'通知中心'};
+  $('#feUserTitle').textContent = titles[FE.userPage]||'';
+  const body = $('#feUserBody');
+  ({catalog:uCatalog, model:uModel, console:uConsole, keys:uKeys, recharges:uRecharges, messages:uMessages, notifications:uNotifications}[FE.userPage]||uCatalog)(body);
+}
+function renderLogin(host){
+  host.innerHTML = `
+  <div class="fe-app">
+    <div class="fe-browserbar"><div class="fe-dots"><i></i><i></i><i></i></div><div class="fe-url">https://console.ai-hub.com/login</div></div>
+    <div class="fe-body"><div class="fe-loginwrap"><div class="fe-loginbox">
+      <h3>欢迎回来 👋</h3>
+      <p class="muted small" style="margin:0 0 18px">登录 AI 模型聚合平台</p>
+      ${field('email','邮箱','<input class="inp" value="alice@corp.com">')}
+      ${field('pwd','密码','<input class="inp" type="password" value="demo1234">')}
+      <button class="btn primary" id="feLoginBtn" style="width:100%;justify-content:center;margin-top:6px">登录</button>
+      <div class="small muted" style="text-align:center;margin-top:12px">还没有账号？<a id="feRegLink" style="cursor:pointer">立即注册</a></div>
+    </div></div></div>
+  </div>`;
+  $('#feLoginBtn').onclick=()=>{
+    const em = host.querySelector('[data-field=email] .inp').value.trim();
+    const u = DB.users.find(x=>x.email===em && x.role==='user');
+    if(!u){ toast('演示账号：alice@corp.com','err'); return; }
+    FE.uid=u.id; FE.loggedIn=true; FE.userPage='catalog'; toast('登录成功','ok'); renderUserApp(host);
+  };
+  $('#feRegLink').onclick=()=>{
+    openModal({title:'注册新账号', body: field('email','邮箱','<input class="inp" placeholder="you@company.com">')+field('pwd','密码','<input class="inp" type="password" placeholder="至少8位">'), okText:'注册', onOk:(root)=>{
+      const d = validate(root,[{name:'email',rules:[R.required(),R.email]},{name:'pwd',rules:[R.required(),R.min(8)]}]);
+      if(!d) return false;
+      if(DB.users.some(x=>x.email===d.email)){ toast('邮箱已存在','err'); return false; }
+      const id = uid('u');
+      DB.users.push({id, email:d.email, phone:'', role:'user', balanceMicro:0, status:'active', lastLoginAt:todayStr(), createdAt:todayStr()});
+      save(); FE.uid=id; FE.loggedIn=true; FE.userPage='catalog'; toast('注册成功，已自动登录','ok'); renderUserApp($('#feHost'));
+    }});
+  };
+}
+function uCatalog(el){
+  const st = FE._cat = FE._cat || {prov:'', q:''};
+  const provs = DB.providers.filter(p=>p.status==='active');
+  el.innerHTML = `
+    <div class="fe-hero"><h3>发现并接入顶尖 AI 模型</h3><p>浏览多厂商模型，一键申请专属 API 接入</p></div>
+    <div class="card">
+      <div class="toolbar">
+        <input class="inp" style="width:220px" id="fq" placeholder="搜索模型…" value="${esc(st.q)}">
+        <select class="inp" style="width:160px" id="fp"><option value="">全部厂商</option>${provs.map(p=>`<option value="${p.id}" ${st.prov===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+        <div class="spacer"></div><span class="small muted" id="fcount"></span>
+      </div>
+      <div class="grid c3" id="fgrid" style="margin-top:6px"></div>
+    </div>`;
+  const draw=()=>{
+    let list = DB.models.filter(m=>m.status==='active');
+    if(st.prov) list=list.filter(m=>m.providerId===st.prov);
+    if(st.q){ const q=st.q.toLowerCase(); list=list.filter(m=>m.modelName.toLowerCase().includes(q)); }
+    $('#fcount').textContent = list.length+' 个可用模型';
+    $('#fgrid').innerHTML = list.map(m=>`
+      <div class="fe-modelcard" data-m="${m.id}">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span class="badge b-blue">${capLabel(m.capability)}</span><span class="small muted">${providerName(m.providerId)}</span></div>
+        <div class="mono" style="font-weight:700;font-size:14px">${esc(m.modelName)}</div>
+        <div class="small muted" style="margin-top:6px">上下文 ${(m.contextLength/1000)|0}K</div>
+        <div class="small" style="margin-top:8px">输入 <b class="mono">${usd(m.inputPriceMicro)}</b> / 1M · 输出 <b class="mono">${m.outputPriceMicro?usd(m.outputPriceMicro):'-'}</b></div>
+      </div>`).join('') || '<p class="muted small">没有匹配的模型</p>';
+    $$('#fgrid .fe-modelcard').forEach(c=> c.onclick=()=>{ FE.modelId=c.dataset.m; FE.userPage='model'; renderUserApp($('#feHost')); });
+  };
+  $('#fq').oninput=e=>{ st.q=e.target.value; draw(); };
+  $('#fp').onchange=e=>{ st.prov=e.target.value; draw(); };
+  draw();
+}
+function uModel(el){
+  const m = DB.models.find(x=>x.id===FE.modelId);
+  if(!m){ FE.userPage='catalog'; renderUserApp($('#feHost')); return; }
+  const app = DB.applications.find(a=>a.userId===FE.uid && a.providerId===m.providerId);
+  const key = DB.keys.find(k=>k.userId===FE.uid && k.providerId===m.providerId && k.status==='active');
+  let actionHtml;
+  if(key) actionHtml = `<span class="badge b-green">已开通</span> <span class="small muted">Key：<span class="mono">${key.keyPrefix}</span></span>`;
+  else if(app && app.status==='pending') actionHtml = `<span class="badge b-amber">审核中</span> <span class="small muted">管理员正在处理你的申请</span>`;
+  else if(app && app.status==='rejected') actionHtml = `<span class="badge b-red">已驳回</span> <button class="btn primary sm" id="feApply">重新申请</button>`;
+  else actionHtml = `<button class="btn primary" id="feApply">申请接入此厂商</button>`;
+  el.innerHTML = `
+    <div style="margin-bottom:12px"><a class="btn sm" id="feBack">← 返回列表</a></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="badge b-blue">${capLabel(m.capability)}</span>
+        <h3 class="mono" style="margin:0">${esc(m.modelName)}</h3>
+        <span class="small muted">by ${providerName(m.providerId)}</span>
+      </div>
+      <div class="grid c3" style="margin-top:14px">
+        <div class="kpi"><div class="l">上下文长度</div><div class="v" style="font-size:20px">${(m.contextLength/1000)|0}K</div></div>
+        <div class="kpi"><div class="l">输入价 / 1M</div><div class="v" style="font-size:20px">${usd(m.inputPriceMicro)}</div></div>
+        <div class="kpi"><div class="l">输出价 / 1M</div><div class="v" style="font-size:20px">${m.outputPriceMicro?usd(m.outputPriceMicro):'-'}</div></div>
+      </div>
+      <div style="margin-top:16px;display:flex;align-items:center;gap:12px">${actionHtml}</div>
+      <div class="note small" style="margin-top:14px">申请后由管理员审核，通过后将为你发放专属上游 Key（明文不入库），可在「我的 Key」查看。</div>
+    </div>`;
+  $('#feBack').onclick=()=>{ FE.userPage='catalog'; renderUserApp($('#feHost')); };
+  const ap = $('#feApply');
+  if(ap) ap.onclick=()=>{
+    const existing = DB.applications.find(a=>a.userId===FE.uid && a.providerId===m.providerId);
+    if(existing){ existing.status='pending'; existing.createdAt=todayStr(); }
+    else DB.applications.push({id:uid('app'), userId:FE.uid, providerId:m.providerId, status:'pending', note:'申请 '+m.modelName, createdAt:todayStr(), approvedAt:null});
+    save(); toast('申请已提交，请等待管理员审核','ok'); renderUserApp($('#feHost'));
+  };
+}
+function uConsole(el){
+  const st = FE._con = FE._con || {gran:'day'};
+  el.innerHTML = `
+    <div class="card">
+      <div class="toolbar"><h3 style="margin:0">用量趋势</h3><div class="spacer"></div>
+        <div id="feGran" class="pillrow">
+          <button class="btn sm ${st.gran==='day'?'primary':''}" data-g="day">日</button>
+          <button class="btn sm ${st.gran==='month'?'primary':''}" data-g="month">月</button>
+          <button class="btn sm ${st.gran==='year'?'primary':''}" data-g="year">年</button>
+        </div>
+      </div>
+      <div class="fe-statgrid" id="feKpi"></div>
+      <div style="height:300px;margin-top:12px"><canvas id="feCanvas"></canvas></div>
+    </div>
+    <div class="card"><h3>按模型消耗（近30天）</h3><div id="feDrill"></div></div>`;
+  const draw=()=>{
+    const data = feAgg(FE.uid, st.gran);
+    const today = DB.usageDaily.filter(x=>x.userId===FE.uid && x.date===daysAgo(0)).reduce((s,x)=>s+x.costMicro,0);
+    const monthNow = DB.usageDaily.filter(x=>x.userId===FE.uid && x.date.slice(0,7)===todayStr().slice(0,7)).reduce((s,x)=>s+x.costMicro,0);
+    const totalCost = data.reduce((s,d)=>s+d.cost,0);
+    const totalReq = data.reduce((s,d)=>s+d.req,0);
+    $('#feKpi').innerHTML = `
+      <div class="kpi"><div class="l">今日消耗</div><div class="v">${usd(today)}</div></div>
+      <div class="kpi"><div class="l">本月消耗</div><div class="v">${usd(monthNow)}</div></div>
+      <div class="kpi"><div class="l">区间消耗</div><div class="v">${usd(totalCost)}</div></div>
+      <div class="kpi"><div class="l">区间请求</div><div class="v" style="font-size:20px">${totalReq.toLocaleString()}</div></div>`;
+    if(feChart){ feChart.destroy(); feChart=null; }
+    feChart = new Chart($('#feCanvas'), {
+      type: st.gran==='day'?'line':'bar',
+      data:{labels:data.map(d=>d.k), datasets:[{label:'消耗(USD)', data:data.map(d=>+(d.cost/MICRO).toFixed(2)), borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,.15)', fill:true, tension:.3, borderWidth:2, pointRadius:st.gran==='day'?0:3}]},
+      options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'$'+v}}}}
+    });
+    const byModel={};
+    DB.usageDaily.filter(x=>x.userId===FE.uid && x.date>=daysAgo(30)).forEach(x=>{ byModel[x.model]=byModel[x.model]||{cost:0,req:0}; byModel[x.model].cost+=x.costMicro; byModel[x.model].req+=x.requests; });
+    const dr = Object.entries(byModel).sort((a,b)=>b[1].cost-a[1].cost);
+    $('#feDrill').innerHTML = dr.length?`<table><tr><th>模型</th><th class="right">请求数</th><th class="right">消耗</th></tr>${dr.map(([m,v])=>`<tr><td class="mono">${esc(m)}</td><td class="right">${v.req.toLocaleString()}</td><td class="right mono">${usd(v.cost)}</td></tr>`).join('')}</table>`:'<p class="muted small">暂无用量数据</p>';
+  };
+  $$('#feGran button').forEach(b=> b.onclick=()=>{ st.gran=b.dataset.g; $$('#feGran button').forEach(x=>x.classList.remove('primary')); b.classList.add('primary'); draw(); });
+  draw();
+}
+function uKeys(el){
+  const keys = DB.keys.filter(k=>k.userId===FE.uid);
+  el.innerHTML = `<div class="card"><h3>我的 API Key</h3>
+    ${keys.length?`<table><tr><th>厂商</th><th>Key(打码)</th><th>可访问模型</th><th>状态</th><th>发放时间</th></tr>${keys.map(k=>`<tr><td>${providerName(k.providerId)}</td><td class="mono">${k.keyPrefix}</td><td class="small">${allowedSummary(k)}${(k.allowedModels&&k.allowedModels.length)?` <span class="muted mono">${esc(k.allowedModels.join(', '))}</span>`:''}</td><td>${statusBadge(k.status)}</td><td class="small muted">${k.createdAt}</td></tr>`).join('')}</table>
+    <div class="note small" style="margin-top:12px">完整明文 Key 保存在厂商侧，平台仅存加密引用与打码前缀。如需轮换请联系管理员。</div>`
+    :`<p class="muted">你还没有已开通的 Key。前往「厂商与模型」申请接入。</p><button class="btn primary" id="feGo">去申请</button>`}</div>`;
+  if($('#feGo')) $('#feGo').onclick=()=>{ FE.userPage='catalog'; renderUserApp($('#feHost')); };
+}
+function uRecharges(el){
+  const u = findUser(FE.uid);
+  const orders = DB.rechargeOrders.filter(o=>o.userId===FE.uid).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const totalIn = orders.filter(o=>o.amountMicro>0).reduce((s,o)=>s+o.amountMicro,0);
+  el.innerHTML = `
+    <div class="fe-statgrid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="l">当前余额</div><div class="v">${usd(u.balanceMicro)}</div></div>
+      <div class="kpi"><div class="l">累计充值</div><div class="v">${usd(totalIn)}</div></div>
+      <div class="kpi"><div class="l">充值笔数</div><div class="v">${orders.length}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>充值 / 消费流水</h3>
+      ${orders.length?`<table><tr><th>时间</th><th class="right">金额</th><th>渠道</th><th>备注</th></tr>${orders.map(o=>`<tr><td>${o.createdAt}</td><td class="right mono" style="color:${o.amountMicro<0?'#dc2626':'#16a34a'}">${o.amountMicro<0?'':'+'}${usd(o.amountMicro)}</td><td>${o.channel}</td><td>${esc(o.remark||'')}</td></tr>`).join('')}</table>`:'<p class="muted small">暂无流水</p>'}
+      <div class="note small" style="margin-top:12px">V1 采用管理员手动上分，如需充值请联系客服/财务。</div>
+    </div>`;
+}
+function uMessages(el){
+  // 用户查看即将客服回复标记为已读
+  let changed=false;
+  DB.messages.forEach(m=>{ if(m.userId===FE.uid && m.direction==='to_user' && !m.read){ m.read=true; changed=true; } });
+  if(changed) save();
+  el.innerHTML = `
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 style="margin:0">与客服的对话</h3><span class="small muted">客服/管理员会在这里回复你</span></div>
+      ${renderMsgThread(FE.uid)}
+      <div class="msg-compose">
+        <textarea class="inp" id="feUserMsg" rows="3" placeholder="向客服描述你的问题，例如：如何提高调用额度 / 账单疑问 / Key 轮换…"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn primary sm" id="feUserMsgSend">发送给客服</button></div>
+      </div>
+    </div>`;
+  $('#feUserMsgSend').onclick=()=>{
+    const val = $('#feUserMsg').value.trim();
+    if(!val){ toast('请输入内容','err'); return; }
+    DB.messages.push({id:uid('msg'), userId:FE.uid, direction:'from_user', staffRole:null, content:val, at:todayStr(), read:false});
+    DB.tickets = DB.tickets || {};
+    DB.tickets[FE.uid] = {...(DB.tickets[FE.uid]||{}), status:'open', updatedAt:todayStr()};
+    DB.auditLogs.unshift({id:uid('a'), actor:FE.uid, action:'message.user_send', target:FE.uid, ip:'-', at:todayStr()});
+    save(); toast('已发送，客服会尽快回复','ok'); uMessages(el);
+  };
+}
+function uNotifications(el){
+  const list = DB.notifications.filter(n=>n.userId===FE.uid).sort((a,b)=>b.at.localeCompare(a.at));
+  el.innerHTML = `<div class="card"><div class="toolbar"><h3 style="margin:0">通知中心</h3><div class="spacer"></div><button class="btn sm" id="feReadAll">全部已读</button></div>
+    ${list.length?list.map(n=>`<div style="padding:12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;${n.read?'':'background:#f5f7ff'}">
+      <div style="font-size:20px">${n.read?'📭':'📬'}</div>
+      <div style="flex:1"><div style="font-weight:600">${esc(n.title)} ${n.read?'':'<span class="badge b-blue">未读</span>'}</div><div class="small muted" style="margin-top:2px">${esc(n.content)}</div><div class="small muted" style="margin-top:4px">${n.at}</div></div>
+    </div>`).join(''):'<p class="muted small">暂无通知</p>'}</div>`;
+  $('#feReadAll').onclick=()=>{ DB.notifications.forEach(n=>{ if(n.userId===FE.uid) n.read=true; }); save(); renderUserApp($('#feHost')); };
+}
+
+/* ---------------- 管理后台（按角色权限划分） ---------------- */
+// [id, icon, title, 需要的权限点(null=所有管理员可见)]
+const ADMIN_NAV = [
+  ['dashboard','📊','仪表盘', null],
+  ['users','👥','用户管理','user.read'],
+  ['perms','🔐','管理员与权限','admin.manage'],
+  ['review','📨','申请审核','application.review'],
+  ['messages','💬','客服/消息','message.send'],
+  ['keys','🔑','Key 管理','key.issue'],
+  ['catalog','🏷️','厂商/模型/价格','model.catalog.read'],
+  ['recharge','💰','充值与流水','recharge.manage'],
+  ['monitor','🔌','用量拉取监控','usage.read'],
+  ['audit','📜','审计日志','audit.read'],
+  ['config','⚙️','系统/Connector','system.config'],
+];
+const ADMIN_ROLES = ['super_admin','admin','finance','support'];
+const feCan = (perm, role=FE.adminRole)=> !perm || (PERM[perm]||[]).includes(role);
+function renderAdminApp(host){
+  if(!FE.adminRole) FE.adminRole = 'super_admin';
+  // 同步全局视角，使复用的 guard()/审核流程与所选管理员角色一致
+  CURRENT_ROLE = FE.adminRole;
+  const rs = $('#roleSel'); if(rs) rs.value = FE.adminRole;
+  const visible = ADMIN_NAV.filter(n=> feCan(n[3]));
+  const hidden = ADMIN_NAV.filter(n=> !feCan(n[3]));
+  if(!visible.some(n=>n[0]===FE.adminPage)) FE.adminPage = visible[0][0];
+  const pending = DB.applications.filter(a=>a.status==='pending').length;
+  const openMsg = DB.messages.filter(m=>m.direction==='from_user' && !m.read).length;
+  host.innerHTML = `
+  <div class="fe-app">
+    <div class="fe-browserbar"><div class="fe-dots"><i></i><i></i><i></i></div><div class="fe-url">https://admin.ai-hub.com/${FE.adminPage}</div></div>
+    <div class="fe-body">
+      <aside class="fe-side light">
+        <div class="fe-logo"><span class="ic">🛠️</span><span>管理后台</span></div>
+        <div style="padding:0 10px 10px">
+          <label class="small muted" style="display:block;margin-bottom:4px">管理员角色</label>
+          <select class="inp" id="feAdminRole" style="font-size:12.5px">${ADMIN_ROLES.map(r=>`<option value="${r}" ${FE.adminRole===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>
+        </div>
+        <nav class="fe-nav">
+          ${visible.map(n=>{ const bd = n[0]==='review'?pending:(n[0]==='messages'?openMsg:0); return `<a data-p="${n[0]}" class="${FE.adminPage===n[0]?'on':''}"><span class="ic">${n[1]}</span><span>${n[2]}</span>${bd?`<span class="badge-dot">${bd}</span>`:''}</a>`; }).join('')}
+        </nav>
+        ${hidden.length?`<div style="padding:10px;margin-top:6px;border-top:1px solid var(--line)"><div class="small muted" style="margin-bottom:6px">无权限（已隐藏 ${hidden.length}）</div>${hidden.map(n=>`<div class="small" style="color:#cbd5e1;padding:3px 0"><span class="ic" style="opacity:.5">${n[1]}</span> <span style="text-decoration:line-through;color:#94a3b8">${n[2]}</span></div>`).join('')}</div>`:''}
+      </aside>
+      <div class="fe-main">
+        <div class="fe-top"><div class="fe-h" id="feAdmTitle"></div><div class="fe-user">${roleBadge(FE.adminRole)}<div class="fe-avatar">${ROLE_LABEL[FE.adminRole][0]}</div><span>${visible.length}/${ADMIN_NAV.length} 个页面可访问</span></div></div>
+        <div class="fe-content" id="feAdmBody"></div>
+      </div>
+    </div>
+  </div>`;
+  $('#feAdminRole').onchange = e=>{ FE.adminRole = e.target.value; FE.adminUserId=null; renderAdminApp(host); };
+  $$('#feHost .fe-nav a').forEach(a=> a.onclick=()=>{ FE.adminPage=a.dataset.p; FE.adminUserId=null; FE.msgUserId=null; renderAdminApp(host); });
+  const t = ADMIN_NAV.find(n=>n[0]===FE.adminPage); $('#feAdmTitle').textContent = t?t[2]:'';
+  const body = $('#feAdmBody');
+  ({dashboard:aDashboard, users:aUsers, perms:aPerms, review:aReview, messages:aMessages, keys:aKeys, catalog:aCatalog, recharge:aRecharge, monitor:aMonitor, audit:aAudit, config:aConfig}[FE.adminPage]||aDashboard)(body);
+}
+function aDashboard(el){
+  const totalUsers = DB.users.filter(u=>u.role==='user').length;
+  const activeModels = DB.models.filter(m=>m.status==='active').length;
+  const pending = DB.applications.filter(a=>a.status==='pending').length;
+  const todayUsage = DB.usageDaily.filter(x=>x.date===daysAgo(0)).reduce((s,x)=>s+x.costMicro,0);
+  const totalBalance = DB.users.reduce((s,u)=>s+u.balanceMicro,0);
+  el.innerHTML = `
+    <div class="fe-statgrid">
+      <div class="kpi"><div class="l">注册用户</div><div class="v">${totalUsers}</div></div>
+      <div class="kpi"><div class="l">上架模型</div><div class="v">${activeModels}</div></div>
+      <div class="kpi"><div class="l">待审申请</div><div class="v" style="color:${pending?'#d97706':''}">${pending}</div></div>
+      <div class="kpi"><div class="l">今日平台消耗</div><div class="v">${usd(todayUsage)}</div></div>
+    </div>
+    <div class="grid c2" style="margin-top:16px">
+      <div class="card"><h3>平台每日消耗（近30天）</h3><div style="height:260px"><canvas id="feAdmCanvas"></canvas></div></div>
+      <div class="card"><h3>最近审计</h3><table><tr><th>时间</th><th>操作</th><th>对象</th></tr>${DB.auditLogs.slice(0,8).map(a=>`<tr><td class="small">${a.at}</td><td class="mono small">${esc(a.action)}</td><td class="mono small">${esc(a.target)}</td></tr>`).join('')}</table></div>
+    </div>`;
+  const daily={};
+  DB.usageDaily.forEach(x=>{ daily[x.date]=(daily[x.date]||0)+x.costMicro; });
+  const keys=Object.keys(daily).sort().slice(-30);
+  if(feChart){ feChart.destroy(); feChart=null; }
+  feChart = new Chart($('#feAdmCanvas'), {type:'line', data:{labels:keys, datasets:[{label:'消耗', data:keys.map(k=>+(daily[k]/MICRO).toFixed(2)), borderColor:'#7c3aed', backgroundColor:'rgba(124,58,237,.15)', fill:true, tension:.3, borderWidth:2, pointRadius:0}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{ticks:{callback:v=>'$'+v}}}}});
+}
+function aUsers(el){
+  if(FE.adminUserId){ aUserDetail(el); return; }
+  const pendingMsgTotal = DB.messages.filter(m=>m.direction==='from_user' && !m.read).length;
+  el.innerHTML = `<div class="card"><h3>用户列表${pendingMsgTotal?` <span class="badge b-red">${pendingMsgTotal} 条待回复</span>`:''}</h3><table>
+    <tr><th>邮箱</th><th>角色</th><th>余额</th><th>状态</th><th>消息</th><th>最近登录</th><th></th></tr>
+    ${DB.users.map(u=>{
+      const openMsgs = DB.messages.filter(m=>m.userId===u.id && m.direction==='from_user' && !m.read).length;
+      return `<tr><td>${esc(u.email)}</td><td>${roleBadge(u.role)}</td><td class="mono">${usd(u.balanceMicro)}</td><td>${statusBadge(u.status)}</td><td>${openMsgs?`<span class="msg-unhandled">💬 ${openMsgs} 待回复</span>`:'<span class="small muted">—</span>'}</td><td class="small muted">${u.lastLoginAt}</td><td class="right">${openMsgs&&feCan('message.send')?`<button class="btn sm primary" data-msg="${u.id}">回复</button> `:''}<button class="btn sm" data-u="${u.id}">详情</button></td></tr>`;
+    }).join('')}
+  </table></div>`;
+  $$('#feAdmBody [data-u]').forEach(b=> b.onclick=()=>{ FE.adminUserId=b.dataset.u; FE.adminTab='info'; aUsers(el); });
+  $$('#feAdmBody [data-msg]').forEach(b=> b.onclick=()=>{ FE.adminUserId=b.dataset.msg; FE.adminTab='messages'; aUsers(el); });
+}
+function renderMsgThread(userId){
+  const u = findUser(userId);
+  const thread = DB.messages.filter(m=>m.userId===userId).sort((a,b)=>a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
+  if(!thread.length) return '<p class="muted small" style="padding:8px 0">还没有消息。可在下方主动向用户发送。</p>';
+  return `<div class="msg-thread">${thread.map(m=> m.direction==='to_user'
+    ? `<div class="msg staff"><div class="msg-meta">客服（${ROLE_LABEL[m.staffRole]||'客服'}） · ${m.at}</div><div class="msg-bubble">${esc(m.content)}</div></div>`
+    : `<div class="msg user"><div class="msg-meta">${esc(u?u.email:userId)} · ${m.at}</div><div class="msg-bubble">${esc(m.content)}</div></div>`
+  ).join('')}</div>`;
+}
+function aUserDetail(el){
+  const u = findUser(FE.adminUserId);
+  const keys = DB.keys.filter(k=>k.userId===u.id);
+  const orders = DB.rechargeOrders.filter(o=>o.userId===u.id);
+  const apps = DB.applications.filter(a=>a.userId===u.id);
+  const tab = FE.adminTab;
+  const tabBody = {
+    info:`<table><tr><th>字段</th><th>值</th></tr>
+      <tr><td>邮箱</td><td>${esc(u.email)}</td></tr>
+      <tr><td>角色</td><td>${roleBadge(u.role)}</td></tr>
+      <tr><td>余额</td><td class="mono">${usd(u.balanceMicro)}</td></tr>
+      <tr><td>状态</td><td>${statusBadge(u.status)}</td></tr>
+      <tr><td>注册时间</td><td>${u.createdAt}</td></tr></table>`,
+    keys: keys.length?`<table><tr><th>厂商</th><th>Key</th><th>可访问模型</th><th>状态</th></tr>${keys.map(k=>`<tr><td>${providerName(k.providerId)}</td><td class="mono">${k.keyPrefix}</td><td class="small">${allowedSummary(k)}</td><td>${statusBadge(k.status)}</td></tr>`).join('')}</table>`:'<p class="muted small">无 Key</p>',
+    apps: apps.length?`<table><tr><th>厂商</th><th>状态</th><th>时间</th></tr>${apps.map(a=>`<tr><td>${providerName(a.providerId)}</td><td>${statusBadge(a.status)}</td><td class="small muted">${a.createdAt}</td></tr>`).join('')}</table>`:'<p class="muted small">无申请</p>',
+    recharge: orders.length?`<table><tr><th>时间</th><th class="right">金额</th><th>备注</th></tr>${orders.map(o=>`<tr><td>${o.createdAt}</td><td class="right mono" style="color:${o.amountMicro<0?'#dc2626':'#16a34a'}">${o.amountMicro<0?'':'+'}${usd(o.amountMicro)}</td><td>${esc(o.remark||'')}</td></tr>`).join('')}</table>`:'<p class="muted small">无流水</p>',
+    messages: renderMsgThread(u.id) + (feCan('message.send')
+      ? `<div class="msg-compose">
+           <textarea class="inp" id="feMsgInput" rows="3" placeholder="输入回复内容，将同时推送到用户「通知中心」与「客服消息」…"></textarea>
+           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+             <span class="small muted">以「${ROLE_LABEL[FE.adminRole]}」身份回复</span>
+             <button class="btn primary sm" id="feMsgSend">发送回复</button>
+           </div>
+         </div>`
+      : `<div class="note warn small">当前角色无回复权限（需 <code class="inline">message.send</code>；客服/运营/超管可回复）。</div>`),
+  }[tab];
+  const openMsgs = DB.messages.filter(m=>m.userId===u.id && m.direction==='from_user' && !m.read).length;
+  el.innerHTML = `
+    <div style="margin-bottom:12px"><a class="btn sm" id="feUBack">← 返回列表</a></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px"><div class="fe-avatar" style="width:44px;height:44px;font-size:18px">${esc(u.email[0].toUpperCase())}</div><div><h3 style="margin:0">${esc(u.email)}</h3><div class="small muted">${roleBadge(u.role)} · ${statusBadge(u.status)}</div></div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          ${feCan('recharge.manage')?`<button class="btn sm" id="feRech">上分/扣减</button>`:''}
+          ${feCan('user.manage')?(u.status==='active'?`<button class="btn sm danger" id="feSusp">冻结</button>`:`<button class="btn sm ok" id="feActi">恢复</button>`):''}
+          ${!feCan('recharge.manage')&&!feCan('user.manage')?`<span class="small muted">当前角色为只读</span>`:''}
+        </div>
+      </div>
+      <div class="tabs" style="margin-top:14px">
+        ${[['info','基本信息'],['keys','Key'],['apps','申请'],['recharge','流水'],['messages','消息']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'active':''}">${t[1]}${t[0]==='messages'&&openMsgs?` <span class="badge b-red">${openMsgs}</span>`:''}</button>`).join('')}
+      </div>
+      <div>${tabBody}</div>
+    </div>`;
+  $('#feUBack').onclick=()=>{ FE.adminUserId=null; aUsers(el); };
+  $$('#feAdmBody .tabs button').forEach(b=> b.onclick=()=>{ FE.adminTab=b.dataset.t; aUserDetail(el); });
+  if(tab==='messages'){
+    // 客服/管理员查看即视为已读用户来信
+    let changed=false;
+    DB.messages.forEach(m=>{ if(m.userId===u.id && m.direction==='from_user' && !m.read){ m.read=true; changed=true; } });
+    if(changed) save();
+    if($('#feMsgSend')) $('#feMsgSend').onclick=()=>{
+      if(!feCan('message.send')){ toast('当前角色无回复权限','err'); return; }
+      const val = $('#feMsgInput').value.trim();
+      if(!val){ toast('请输入回复内容','err'); return; }
+      DB.messages.push({id:uid('msg'), userId:u.id, direction:'to_user', staffRole:FE.adminRole, content:val, at:todayStr(), read:false});
+      DB.notifications.unshift({id:uid('n'), userId:u.id, type:'support_reply', title:'客服回复', content:val.length>60?val.slice(0,60)+'…':val, read:false, at:todayStr()});
+      DB.auditLogs.unshift({id:uid('a'), actor:FE.adminRole, action:'message.reply', target:u.id, ip:'10.0.0.7', at:todayStr()});
+      save(); toast('回复已发送，用户将收到通知','ok'); aUserDetail(el);
+    };
+  }
+  if($('#feRech')) $('#feRech').onclick=()=>{
+    const body=document.createElement('div');
+    body.innerHTML = `<div class="note small">当前余额：<b>${usd(u.balanceMicro)}</b></div>`
+      + field('type','类型','<select class="inp"><option value="add">上分(+)</option><option value="sub">扣减(-)</option></select>')
+      + field('amount','金额(USD)','<input class="inp" placeholder="如 50">');
+    openModal({title:'手动上分/扣减 · '+u.email, body, okText:'提交', onOk:(root)=>{
+      const d=validate(root,[{name:'amount',rules:[R.required(),R.number,R.positive]}]); if(!d) return false;
+      let micro=parseUsdToMicro(d.amount); if(root.querySelector('[data-field=type] .inp').value==='sub') micro=-micro;
+      if(u.balanceMicro+micro<0){ toast('扣减后余额为负，已阻止','err'); return false; }
+      u.balanceMicro+=micro;
+      DB.rechargeOrders.push({id:uid('r'), userId:u.id, amountMicro:micro, channel:'manual', operatorId:'u_'+CURRENT_ROLE, remark:'后台操作', createdAt:todayStr()});
+      DB.auditLogs.unshift({id:uid('a'), actor:CURRENT_ROLE, action:micro<0?'recharge.sub':'recharge.add', target:u.id, ip:'10.0.0.5', at:todayStr()});
+      save(); toast('操作成功','ok'); aUserDetail(el);
+    }});
+  };
+  if($('#feSusp')) $('#feSusp').onclick=()=>{ u.status='suspended'; DB.auditLogs.unshift({id:uid('a'),actor:CURRENT_ROLE,action:'user.suspend',target:u.id,ip:'10.0.0.1',at:todayStr()}); save(); toast('已冻结','ok'); aUserDetail(el); };
+  if($('#feActi')) $('#feActi').onclick=()=>{ u.status='active'; save(); toast('已恢复','ok'); aUserDetail(el); };
+}
+function aPerms(el){
+  const perms = Object.keys(PERM);
+  const roles = ['super_admin','admin','finance','support'];
+  el.innerHTML = `
+    <div class="card"><h3>管理员账号</h3><table><tr><th>邮箱</th><th>角色</th><th>状态</th></tr>
+      ${DB.users.filter(u=>u.role!=='user').map(u=>`<tr><td>${esc(u.email)}</td><td>${roleBadge(u.role)}</td><td>${statusBadge(u.status)}</td></tr>`).join('')}
+    </table></div>
+    <div class="card"><h3>权限点矩阵（RBAC）</h3><table class="matrix"><tr><th>权限点</th>${roles.map(r=>`<th>${ROLE_LABEL[r]}</th>`).join('')}</tr>
+      ${perms.map(p=>`<tr><td class="mono small">${p}</td>${roles.map(r=>`<td>${PERM[p].includes(r)?'<span class="yes">✓</span>':'<span class="no">·</span>'}</td>`).join('')}</tr>`).join('')}
+    </table></div>`;
+}
+function aReview(el){
+  const list = DB.applications.slice().sort((a,b)=>(a.status==='pending'?0:1)-(b.status==='pending'?0:1)||b.createdAt.localeCompare(a.createdAt));
+  el.innerHTML = `<div class="card"><h3>申请审核</h3><table>
+    <tr><th>用户</th><th>厂商</th><th>状态</th><th>时间</th><th>说明</th><th></th></tr>
+    ${list.map(a=>`<tr><td>${esc(userLabel(a.userId))}</td><td>${providerName(a.providerId)}</td><td>${statusBadge(a.status)}</td><td class="small muted">${a.createdAt}</td><td class="small">${esc(a.note||'-')}</td>
+      <td class="right">${a.status==='pending'?`${feCan('key.issue')?`<button class="btn sm ok" data-ok="${a.id}">通过发Key</button> `:''}${feCan('application.review')?`<button class="btn sm danger" data-no="${a.id}">驳回</button>`:''}${!feCan('key.issue')&&feCan('application.review')?'<div class="small muted">无发Key权限</div>':''}`:'<span class="small muted">已处理</span>'}</td></tr>`).join('')}
+  </table>${!feCan('key.issue')?'<div class="note warn small" style="margin-top:12px">当前角色可审核但无 <code class="inline">key.issue</code> 权限，发放 Key 需 super_admin / admin。</div>':''}</div>`;
+  $$('#feAdmBody [data-ok]').forEach(b=> b.onclick=()=> approveApp(b.dataset.ok, ()=>renderAdminApp($('#feHost'))));
+  $$('#feAdmBody [data-no]').forEach(b=> b.onclick=()=> rejectApp(b.dataset.no, ()=>renderAdminApp($('#feHost'))));
+}
+function aMessages(el){
+  if(FE.msgUserId){ aMessageDetail(el); return; }
+  const ids = [...new Set(DB.messages.map(m=>m.userId))];
+  let tickets = ids.map(id=>{
+    const msgs = DB.messages.filter(m=>m.userId===id).sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
+    const last = msgs[msgs.length-1];
+    const unread = msgs.filter(m=>m.direction==='from_user' && !m.read).length;
+    const t = DB.tickets[id]||{};
+    return {id, last, unread, st:ticketStatus(id), assignee:t.assignee||''};
+  });
+  const f = FE.msgFilter;
+  if(f==='mine') tickets = tickets.filter(t=>t.assignee===FE.adminRole);
+  else if(f!=='all') tickets = tickets.filter(t=>t.st===f);
+  const order = {pending:0, answered:1, resolved:2, none:3};
+  tickets.sort((a,b)=> (order[a.st]-order[b.st]) || (b.last?b.last.at:'').localeCompare(a.last?a.last.at:''));
+  const counts = { all: ids.length,
+    pending: ids.filter(id=>ticketStatus(id)==='pending').length,
+    resolved: ids.filter(id=>ticketStatus(id)==='resolved').length };
+  el.innerHTML = `
+    <div class="fe-statgrid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="l">会话总数</div><div class="v">${counts.all}</div></div>
+      <div class="kpi"><div class="l">待回复</div><div class="v" style="color:${counts.pending?'#dc2626':''}">${counts.pending}</div></div>
+      <div class="kpi"><div class="l">已解决</div><div class="v">${counts.resolved}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="toolbar"><h3 style="margin:0">工单 / 会话</h3><div class="spacer"></div>
+        <div class="pillrow">${[['all','全部'],['pending','待回复'],['answered','已回复'],['resolved','已解决'],['mine','指派给我']].map(x=>`<button class="btn sm ${f===x[0]?'primary':''}" data-f="${x[0]}">${x[1]}</button>`).join('')}</div>
+      </div>
+      ${tickets.length?`<table>
+        <tr><th>用户</th><th>最后消息</th><th>状态</th><th class="center">未读</th><th>指派</th><th>更新</th><th></th></tr>
+        ${tickets.map(t=>`<tr>
+          <td>${esc(userLabel(t.id))}</td>
+          <td class="small muted" style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.last?(t.last.direction==='to_user'?'客服: ':'用户: ')+esc(t.last.content):'-'}</td>
+          <td>${ticketBadge(t.st)}</td>
+          <td class="center">${t.unread?`<span class="badge b-red">${t.unread}</span>`:'<span class="small muted">0</span>'}</td>
+          <td class="small">${t.assignee?ROLE_LABEL[t.assignee]:'<span class="muted">未指派</span>'}</td>
+          <td class="small muted">${t.last?t.last.at:'-'}</td>
+          <td class="right"><button class="btn sm primary" data-open="${t.id}">打开</button></td>
+        </tr>`).join('')}
+      </table>`:'<p class="muted small">没有匹配的会话。</p>'}
+      <div class="note small" style="margin-top:12px">工单按用户聚合其全部会话；打开后可回复、指派、标记已解决。需 <code class="inline">message.send</code> 权限（客服/运营/超管）。</div>
+    </div>`;
+  $$('#feAdmBody [data-f]').forEach(b=> b.onclick=()=>{ FE.msgFilter=b.dataset.f; aMessages(el); });
+  $$('#feAdmBody [data-open]').forEach(b=> b.onclick=()=>{ FE.msgUserId=b.dataset.open; aMessages(el); });
+}
+function aMessageDetail(el){
+  const u = findUser(FE.msgUserId);
+  let changed=false;
+  DB.messages.forEach(m=>{ if(m.userId===u.id && m.direction==='from_user' && !m.read){ m.read=true; changed=true; } });
+  if(changed) save();
+  const t = DB.tickets[u.id]||{};
+  const st = ticketStatus(u.id);
+  el.innerHTML = `
+    <div style="margin-bottom:12px"><a class="btn sm" id="feMBack">← 返回工单列表</a></div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="fe-avatar" style="width:40px;height:40px">${esc((u.email[0]||'U').toUpperCase())}</div>
+        <div><h3 style="margin:0">${esc(u.email)}</h3><div class="small muted">${ticketBadge(st)} · 指派：${t.assignee?ROLE_LABEL[t.assignee]:'未指派'}</div></div>
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn sm" id="feAssign">指派</button>
+          <button class="btn sm" id="feUserJump">用户详情</button>
+          ${t.status==='resolved'?`<button class="btn sm" id="feReopen">重新打开</button>`:`<button class="btn sm ok" id="feResolve">标记已解决</button>`}
+        </div>
+      </div>
+      <div style="margin-top:14px">${renderMsgThread(u.id)}</div>
+      <div class="msg-compose">
+        <textarea class="inp" id="feTk" rows="3" placeholder="输入回复内容，将推送到用户「通知中心」与「客服消息」…"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <span class="small muted">以「${ROLE_LABEL[FE.adminRole]}」身份回复</span>
+          <button class="btn primary sm" id="feTkSend">发送回复</button>
+        </div>
+      </div>
+    </div>`;
+  $('#feMBack').onclick=()=>{ FE.msgUserId=null; aMessages(el); };
+  $('#feUserJump').onclick=()=>{ FE.adminPage='users'; FE.adminUserId=u.id; FE.adminTab='messages'; FE.msgUserId=null; renderAdminApp($('#feHost')); };
+  $('#feTkSend').onclick=()=>{
+    const val=$('#feTk').value.trim(); if(!val){ toast('请输入回复内容','err'); return; }
+    DB.messages.push({id:uid('msg'), userId:u.id, direction:'to_user', staffRole:FE.adminRole, content:val, at:todayStr(), read:false});
+    DB.notifications.unshift({id:uid('n'), userId:u.id, type:'support_reply', title:'客服回复', content:val.length>60?val.slice(0,60)+'…':val, read:false, at:todayStr()});
+    DB.auditLogs.unshift({id:uid('a'), actor:FE.adminRole, action:'message.reply', target:u.id, ip:'10.0.0.7', at:todayStr()});
+    save(); toast('回复已发送','ok'); aMessageDetail(el);
+  };
+  if($('#feResolve')) $('#feResolve').onclick=()=>{ DB.tickets[u.id]={...(DB.tickets[u.id]||{}), status:'resolved', updatedAt:todayStr()}; DB.auditLogs.unshift({id:uid('a'),actor:FE.adminRole,action:'ticket.resolve',target:u.id,ip:'-',at:todayStr()}); save(); toast('已标记为已解决','ok'); aMessageDetail(el); };
+  if($('#feReopen')) $('#feReopen').onclick=()=>{ DB.tickets[u.id]={...(DB.tickets[u.id]||{}), status:'open', updatedAt:todayStr()}; save(); toast('工单已重新打开','ok'); aMessageDetail(el); };
+  $('#feAssign').onclick=()=>{
+    const body=document.createElement('div');
+    body.innerHTML = field('who','指派给',`<select class="inp"><option value="">未指派</option>${['support','admin','super_admin'].map(r=>`<option value="${r}" ${t.assignee===r?'selected':''}>${ROLE_LABEL[r]}</option>`).join('')}</select>`);
+    openModal({title:'指派工单 · '+u.email, body, okText:'保存', onOk:(root)=>{
+      const who=root.querySelector('[data-field=who] .inp').value;
+      DB.tickets[u.id]={...(DB.tickets[u.id]||{}), assignee:who||'', updatedAt:todayStr()};
+      DB.auditLogs.unshift({id:uid('a'),actor:FE.adminRole,action:'ticket.assign:'+(who||'none'),target:u.id,ip:'-',at:todayStr()});
+      save(); toast('已更新指派','ok'); aMessageDetail(el);
+    }});
+  };
+}
+function aKeys(el){
+  el.innerHTML = `<div class="card"><h3>Key 管理</h3><table>
+    <tr><th>用户</th><th>厂商</th><th>API模式</th><th>Key(打码)</th><th>可访问模型</th><th>状态</th><th></th></tr>
+    ${DB.keys.map(k=>{ const prov=findProvider(k.providerId); const allowed=k.allowedModels||[];
+      return `<tr><td>${esc(userLabel(k.userId))}</td><td>${providerName(k.providerId)}</td>
+      <td>${apiScopeBadge(prov?prov.apiScope:'restrictable')}</td>
+      <td class="mono">${k.keyPrefix}</td>
+      <td class="small">${allowedSummary(k)}${allowed.length?` <span class="muted mono" title="${esc(allowed.join(', '))}">${esc(allowed.slice(0,2).join(', '))}${allowed.length>2?' …':''}</span>`:''}</td>
+      <td>${statusBadge(k.status)}</td>
+      <td class="right">${k.status==='active'&&feCan('key.issue')?`<button class="btn sm" data-lim="${k.id}">限制模型</button> <button class="btn sm danger" data-rev="${k.id}">吊销</button>`:'<span class="small muted">-</span>'}</td></tr>`;
+    }).join('')}
+  </table>
+  <div class="note small" style="margin-top:12px">设计为<strong>一个厂商一个 API（Key）</strong>；可从后台限制每个 Key 的<strong>可访问模型</strong>（allowlist）。标 <span class="badge b-purple">通用API·全模型</span> 的厂商在厂商侧一个 API 覆盖其全部模型，平台按 allowlist 限制未授权模型。吊销后厂商侧 Key 失效，归属锚点保留用于对账。</div></div>`;
+  $$('#feAdmBody [data-rev]').forEach(b=> b.onclick=()=>{ const k=DB.keys.find(x=>x.id===b.dataset.rev); k.status='revoked'; DB.auditLogs.unshift({id:uid('a'),actor:CURRENT_ROLE,action:'key.revoke',target:k.userId,ip:'10.0.0.1',at:todayStr()}); save(); toast('已吊销','ok'); aKeys(el); });
+  $$('#feAdmBody [data-lim]').forEach(b=> b.onclick=()=> editKeyModels(b.dataset.lim, ()=>aKeys(el)));
+}
+function editKeyModels(keyId, done){
+  if(!feCan('key.issue')){ toast('当前角色无权限（需 key.issue）','err'); return; }
+  const k = DB.keys.find(x=>x.id===keyId);
+  const prov = findProvider(k.providerId);
+  const models = DB.models.filter(m=>m.providerId===k.providerId);
+  const cur = k.allowedModels||[];
+  const body=document.createElement('div');
+  body.innerHTML = `<div class="note small">${prov.apiScope==='universal'
+      ? '该厂商为「通用API·全模型」：厂商侧一个 API 覆盖所有模型，可按下方 allowlist 限制该 Key 可访问的模型。'
+      : '该厂商支持按模型限制访问。'}</div>
+    <div style="margin:10px 0"><label style="font-size:13px"><input type="checkbox" id="allAll" ${cur.length===0?'checked':''}> 允许全部模型（不限制）</label></div>
+    <div id="mlist" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px">
+      ${models.length?models.map(m=>`<label style="display:block;font-size:13px;padding:3px 0"><input type="checkbox" class="mchk" value="${esc(m.modelName)}" ${cur.includes(m.modelName)?'checked':''} ${cur.length===0?'disabled':''}> <span class="mono">${esc(m.modelName)}</span> ${statusBadge(m.status)}</label>`).join(''):'<span class="muted small">该厂商暂无模型，请先在「厂商接入」拉取</span>'}
+    </div>`;
+  const allBox = body.querySelector('#allAll');
+  allBox.onchange=()=>{ $$('.mchk',body).forEach(c=>{ c.disabled=allBox.checked; if(allBox.checked) c.checked=false; }); };
+  openModal({title:'限制可访问模型 · '+prov.name+' / '+esc(userLabel(k.userId)), body, okText:'保存', onOk:(root)=>{
+    const all = root.querySelector('#allAll').checked;
+    const list = all ? [] : $$('.mchk',root).filter(c=>c.checked).map(c=>c.value);
+    if(!all && list.length===0){ toast('请至少选择一个模型，或勾选「允许全部」','err'); return false; }
+    k.allowedModels = list;
+    DB.auditLogs.unshift({id:uid('a'), actor:FE.adminRole||CURRENT_ROLE, action:'key.model_access', target:k.userId, ip:'10.0.0.1', at:todayStr()});
+    save(); toast(all?'已设为允许全部模型':`已限制为 ${list.length} 个模型`,'ok'); done();
+  }});
+}
+function aCatalog(el){
+  const list = DB.models.slice().sort((a,b)=>(a.status==='pending_price'?0:1)-(b.status==='pending_price'?0:1));
+  el.innerHTML = `
+    <div class="card"><h3>厂商</h3><table><tr><th>厂商</th><th>API模式</th><th>Base URL</th><th>凭证</th><th>模型数</th><th>最近拉取</th></tr>
+      ${DB.providers.map(p=>`<tr><td><b>${esc(p.name)}</b> <span class="small muted mono">${p.code}</span></td><td>${apiScopeBadge(p.apiScope)}</td><td class="mono small">${esc(p.baseUrl||'-')}</td><td>${p.credPrefix?`<span class="mono small">${p.credPrefix}</span>`:'<span class="badge b-amber">未配置</span>'}</td><td class="center">${DB.models.filter(m=>m.providerId===p.id).length}</td><td class="small muted">${p.modelsSyncedAt||'从未'}</td></tr>`).join('')}
+    </table><div class="note small" style="margin-top:10px"><span class="badge b-blue">可按模型限制</span> 每个 Key 可在「Key 管理」设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧一个 API 覆盖全部模型，平台按 allowlist 限制可访问模型。</div></div>
+    <div class="card"><h3>模型 / 价格</h3><table><tr><th>厂商</th><th>模型</th><th>状态</th><th class="right">输入价/1M</th><th class="right">输出价/1M</th></tr>
+      ${list.map(m=>`<tr><td>${providerName(m.providerId)}</td><td class="mono">${esc(m.modelName)}</td><td>${statusBadge(m.status)}</td><td class="right mono">${m.inputPriceMicro?usd(m.inputPriceMicro):'<span class="muted">未定价</span>'}</td><td class="right mono">${m.outputPriceMicro?usd(m.outputPriceMicro):(m.capability==='embedding'?'-':'<span class="muted">未定价</span>')}</td></tr>`).join('')}
+    </table><div class="note small" style="margin-top:12px">拉取(model.sync)、定价(price.manage)详见「四、核心流程」章节，可在那里进行完整操作。</div></div>`;
+}
+function aRecharge(el){
+  const orders = DB.rechargeOrders.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const totalIn = orders.filter(o=>o.amountMicro>0).reduce((s,o)=>s+o.amountMicro,0);
+  const totalBal = DB.users.reduce((s,u)=>s+u.balanceMicro,0);
+  el.innerHTML = `
+    <div class="fe-statgrid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="l">累计充值</div><div class="v">${usd(totalIn)}</div></div>
+      <div class="kpi"><div class="l">用户总余额</div><div class="v">${usd(totalBal)}</div></div>
+      <div class="kpi"><div class="l">流水笔数</div><div class="v">${orders.length}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>全部充值流水</h3><table><tr><th>时间</th><th>用户</th><th class="right">金额</th><th>操作人</th><th>备注</th></tr>
+      ${orders.map(o=>`<tr><td>${o.createdAt}</td><td>${esc(userLabel(o.userId))}</td><td class="right mono" style="color:${o.amountMicro<0?'#dc2626':'#16a34a'}">${o.amountMicro<0?'':'+'}${usd(o.amountMicro)}</td><td class="small">${esc(userLabel(o.operatorId))}</td><td>${esc(o.remark||'')}</td></tr>`).join('')}
+    </table></div>`;
+}
+function aMonitor(el){
+  const rows = DB.providers.map(p=>{
+    const ok = p.connectorValidated;
+    return `<tr><td><b>${esc(p.name)}</b></td><td>${p.credPrefix?'<span class="badge b-green">已配置</span>':'<span class="badge b-amber">未配置</span>'}</td><td>${ok?'<span class="badge b-green">已校验</span>':'<span class="badge b-gray">未校验</span>'}</td><td class="small muted">${p.modelsSyncedAt||'从未'}</td><td>${ok?'<span class="badge b-green">成功</span>':'<span class="badge b-amber">待运行</span>'}</td></tr>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card"><h3>用量拉取任务监控</h3><table><tr><th>厂商</th><th>凭证</th><th>Connector</th><th>最近拉取</th><th>最近状态</th></tr>${rows}</table>
+      <div class="note small" style="margin-top:12px">拉取引擎按 Connector 配置定时调用厂商用量 API，失败自动重试并告警；未归属 key_id 会触发预警。</div></div>
+    <div class="card"><h3>近期拉取记录（演示）</h3><table><tr><th>时间</th><th>厂商</th><th>结果</th><th>拉取行数</th></tr>
+      <tr><td class="small">${daysAgo(0)} 03:00</td><td>OpenAI</td><td><span class="badge b-green">成功</span></td><td>142</td></tr>
+      <tr><td class="small">${daysAgo(1)} 03:00</td><td>DeepSeek</td><td><span class="badge b-green">成功</span></td><td>88</td></tr>
+      <tr><td class="small">${daysAgo(1)} 03:00</td><td>阿里云百炼</td><td><span class="badge b-amber">跳过(未配置)</span></td><td>0</td></tr>
+    </table></div>`;
+}
+function aAudit(el){
+  el.innerHTML = `<div class="card"><h3>审计日志</h3><table><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th><th>IP</th></tr>
+    ${DB.auditLogs.map(a=>`<tr><td class="small">${a.at}</td><td class="small">${esc(userLabel(a.actor)||a.actor)}</td><td class="mono small">${esc(a.action)}</td><td class="mono small">${esc(a.target)}</td><td class="small muted">${a.ip}</td></tr>`).join('')}
+  </table><div class="note small" style="margin-top:12px">敏感操作全量留痕（操作者/动作/对象/IP/时间），仅 super_admin 可读。</div></div>`;
+}
+function aConfig(el){
+  const conn = DB.connectors && DB.connectors.p_openai ? DB.connectors.p_openai : '{}';
+  el.innerHTML = `
+    <div class="card"><h3>系统参数</h3><table><tr><th>项</th><th>值</th></tr>
+      <tr><td>货币单位</td><td>USD（内部微单位存储）</td></tr>
+      <tr><td>用量拉取周期</td><td>每日 03:00（T+1）</td></tr>
+      <tr><td>预警规则</td><td>${DB.alertRules.map(r=>esc(r.name)).join('、')}</td></tr>
+      <tr><td>凭证加密</td><td>AES-256-GCM（仅存密文）</td></tr>
+    </table></div>
+    <div class="card"><h3>Connector 配置（OpenAI 示例）</h3><pre>${esc(conn)}</pre>
+      <div class="note small">配置化拉取引擎：不写死厂商代码，用 JSON 描述鉴权/请求/分页/字段映射，详见「五、用量拉取」。</div></div>`;
+}
+
+/* ---------- 启动 ---------- */
+load();
+renderNav();
+const initial = (location.hash||'').replace('#','');
+go(SECTIONS.find(s=>s.id===initial) ? initial : SECTIONS[0].id);
+</script>
+</body>
+</html>
