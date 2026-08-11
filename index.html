@@ -531,7 +531,7 @@ section({id:'overview', group:'一、总览', icon:'📋', title:'项目概述�
         <tr><th>维度</th><th>决策</th></tr>
         <tr><td>用量统计</td><td>定时拉取厂商用量 API，<b>一人一独立 Key</b>，按 Key 拆分归属</td></tr>
         <tr><td>Key 类型</td><td>直接发放上游厂商原始 Key（专属、可区分）</td></tr>
-        <tr><td>计费</td><td>不做实时扣费；展示消耗 + 管理员对账后手动上分/催费</td></tr>
+        <tr><td>计费</td><td>V1 不做在线支付/实时扣费/任何外部交易；仅<b>前端（平台内）记账的金额变化</b>（管理员手动上分/扣减）+ <b>API 用量拉取展示</b></td></tr>
         <tr><td>金额</td><td>一律整数（微单位，1 USD = 1,000,000 微），避免浮点误差</td></tr>
         <tr><td>安全</td><td>上游 Key <b>加密存储</b>，绝不明文入库、绝不打日志</td></tr>
         <tr><td>用户管理</td><td>完整 RBAC + 超级管理员可全面管理用户</td></tr>
@@ -539,7 +539,7 @@ section({id:'overview', group:'一、总览', icon:'📋', title:'项目概述�
     </div>
     <div class="grid c2">
       <div class="kpi"><div class="l">范围内(V1 要做)</div><div class="v" style="font-size:15px;line-height:1.5">厂商/模型展示、申请-审核-发放、用量拉取报表、手动充值、用户/权限管理、审计</div></div>
-      <div class="kpi"><div class="l">范围外(V1.1+)</div><div class="v" style="font-size:15px;line-height:1.5">在线支付、网关代理实时计费、智能路由、自动开通、多租户组织</div></div>
+      <div class="kpi"><div class="l">范围外(V1.1+)</div><div class="v" style="font-size:15px;line-height:1.5">在线支付、外部交易/清算、实时代理扣费、智能路由、自动开通、多租户组织</div></div>
     </div>
     <div class="note">💡 顶栏可切换「当前视角」（超级管理员/运营/财务/客服/用户），左侧带 <span class="tag" style="position:static">Demo</span> 标签的章节是可交互原型，会按视角做权限校验。</div>`;
   }});
@@ -1024,7 +1024,7 @@ function approveApp(id, done){
         <div id="mlist" style="max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:6px">
           ${pmodels.length?pmodels.map(m=>`<label style="display:block;font-size:13px;padding:2px 0"><input type="checkbox" class="mchk" value="${esc(m.modelName)}" disabled> <span class="mono">${esc(m.modelName)}</span></label>`).join(''):'<span class="muted small">该厂商暂无模型，可先发 Key 后再拉取/限制</span>'}
         </div>
-        <div class="note small" style="margin-top:4px">${prov&&prov.apiScope==='universal'?'该厂商为通用API，厂商侧一个 Key 覆盖全部模型；此处 allowlist 由平台网关层强制拦截。':'不限制则该 Key 可调用该厂商全部已上架模型。'}</div>
+        <div class="note small" style="margin-top:4px">${prov&&prov.apiScope==='universal'?'该厂商为通用API，厂商侧一个 Key 覆盖全部模型；此处 allowlist 由平台强制生效。':'不限制则该 Key 可调用该厂商全部已上架模型。'}</div>
        </div>`
     + `<label style="font-size:12px"><input type="checkbox" id="notif" checked> 通过后发送站内信+邮件通知用户</label>`;
   const allBox = body.querySelector('#allAll');
@@ -1085,7 +1085,7 @@ section({id:'onboarding', group:'四、核心流程', icon:'🏭', title:'厂商
             </td></tr>`;
         }).join('')}
       </table>
-      <div class="note small" style="margin-top:10px"><b>API 模式</b>：<span class="badge b-blue">可按模型限制</span> 一个厂商一个 Key，可在「Key 管理」为每个 Key 设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧单一 API 覆盖全部模型，平台在网关层按 allowlist 拦截。</div>`;
+      <div class="note small" style="margin-top:10px"><b>API 模式</b>：<span class="badge b-blue">可按模型限制</span> 一个厂商一个 Key，可在「Key 管理」为每个 Key 设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧单一 API 覆盖全部模型，平台按 allowlist 限制可访问模型。</div>`;
       $$('#ptable [data-cred]').forEach(b=> b.onclick=()=> editCred(b.dataset.cred, render));
       $$('#ptable [data-sync]').forEach(b=> b.onclick=()=> syncModels(b.dataset.sync, render));
     };
@@ -1543,7 +1543,7 @@ CREATE TABLE user_provider_keys (id BIGSERIAL PRIMARY KEY, user_id BIGINT, provi
   created_at TIMESTAMPTZ, UNIQUE(user_id, provider_id));   -- 一个用户 × 一个厂商 = 一个 Key
 
 -- Key 可访问模型 allowlist（空=不限制，可调用该厂商全部已上架模型）
--- universal 厂商：厂商侧一个 API 覆盖全部模型，此表由平台网关层做准入拦截
+-- universal 厂商：厂商侧一个 API 覆盖全部模型，此表用于模型准入控制
 CREATE TABLE key_model_access (
   key_id BIGINT REFERENCES user_provider_keys(id) ON DELETE CASCADE,
   model_id BIGINT REFERENCES models(id),
@@ -1659,7 +1659,7 @@ section({id:'security', group:'六、设计参考', icon:'🛡️', title:'安�
     <div class="card"><h3>审计 / 对账 / 告警（补全）</h3>
       <ul class="clean small">
         <li><b>审计</b>：敏感操作全量写 audit_logs（actor、action、target、前后值、IP、时间）；仅 super_admin 可读。</li>
-        <li><b>对账</b>：定期用厂商 Costs API 取账单金额，与本地 usage_daily(展示价) 对比，生成毛利与差异报表；据此对用户催费/上分。</li>
+        <li><b>对账</b>：定期用厂商 Costs API 取账单金额，与本地 usage_daily(展示价) 对比，生成毛利与差异报表；仅作<b>平台内记账</b>依据（手动上分/扣减），不涉及在线支付/外部交易。</li>
         <li><b>告警</b>：usage_sync_runs 失败重试与回填；出现未归属 key_id、余额为负、拉取超时即告警。</li>
       </ul>
       <div id="auditbox"></div>
@@ -2322,7 +2322,7 @@ function aKeys(el){
       <td class="right">${k.status==='active'&&feCan('key.issue')?`<button class="btn sm" data-lim="${k.id}">限制模型</button> <button class="btn sm danger" data-rev="${k.id}">吊销</button>`:'<span class="small muted">-</span>'}</td></tr>`;
     }).join('')}
   </table>
-  <div class="note small" style="margin-top:12px">设计为<strong>一个厂商一个 API（Key）</strong>；可从后台限制每个 Key 的<strong>可访问模型</strong>（allowlist）。标 <span class="badge b-purple">通用API·全模型</span> 的厂商在厂商侧一个 API 覆盖其全部模型，平台在<strong>网关层</strong>按 allowlist 拦截未授权模型。吊销后厂商侧 Key 失效，归属锚点保留用于对账。</div></div>`;
+  <div class="note small" style="margin-top:12px">设计为<strong>一个厂商一个 API（Key）</strong>；可从后台限制每个 Key 的<strong>可访问模型</strong>（allowlist）。标 <span class="badge b-purple">通用API·全模型</span> 的厂商在厂商侧一个 API 覆盖其全部模型，平台按 allowlist 限制未授权模型。吊销后厂商侧 Key 失效，归属锚点保留用于对账。</div></div>`;
   $$('#feAdmBody [data-rev]').forEach(b=> b.onclick=()=>{ const k=DB.keys.find(x=>x.id===b.dataset.rev); k.status='revoked'; DB.auditLogs.unshift({id:uid('a'),actor:CURRENT_ROLE,action:'key.revoke',target:k.userId,ip:'10.0.0.1',at:todayStr()}); save(); toast('已吊销','ok'); aKeys(el); });
   $$('#feAdmBody [data-lim]').forEach(b=> b.onclick=()=> editKeyModels(b.dataset.lim, ()=>aKeys(el)));
 }
@@ -2334,7 +2334,7 @@ function editKeyModels(keyId, done){
   const cur = k.allowedModels||[];
   const body=document.createElement('div');
   body.innerHTML = `<div class="note small">${prov.apiScope==='universal'
-      ? '该厂商为「通用API·全模型」：厂商侧一个 API 覆盖所有模型，平台在<strong>网关层</strong>按下方 allowlist 拦截未授权模型。'
+      ? '该厂商为「通用API·全模型」：厂商侧一个 API 覆盖所有模型，可按下方 allowlist 限制该 Key 可访问的模型。'
       : '该厂商支持按模型限制访问。'}</div>
     <div style="margin:10px 0"><label style="font-size:13px"><input type="checkbox" id="allAll" ${cur.length===0?'checked':''}> 允许全部模型（不限制）</label></div>
     <div id="mlist" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px">
@@ -2356,7 +2356,7 @@ function aCatalog(el){
   el.innerHTML = `
     <div class="card"><h3>厂商</h3><table><tr><th>厂商</th><th>API模式</th><th>Base URL</th><th>凭证</th><th>模型数</th><th>最近拉取</th></tr>
       ${DB.providers.map(p=>`<tr><td><b>${esc(p.name)}</b> <span class="small muted mono">${p.code}</span></td><td>${apiScopeBadge(p.apiScope)}</td><td class="mono small">${esc(p.baseUrl||'-')}</td><td>${p.credPrefix?`<span class="mono small">${p.credPrefix}</span>`:'<span class="badge b-amber">未配置</span>'}</td><td class="center">${DB.models.filter(m=>m.providerId===p.id).length}</td><td class="small muted">${p.modelsSyncedAt||'从未'}</td></tr>`).join('')}
-    </table><div class="note small" style="margin-top:10px"><span class="badge b-blue">可按模型限制</span> 每个 Key 可在「Key 管理」设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧一个 API 覆盖全部模型，平台在网关层按 allowlist 拦截。</div></div>
+    </table><div class="note small" style="margin-top:10px"><span class="badge b-blue">可按模型限制</span> 每个 Key 可在「Key 管理」设置可访问模型 allowlist；<span class="badge b-purple">通用API·全模型</span> 厂商侧一个 API 覆盖全部模型，平台按 allowlist 限制可访问模型。</div></div>
     <div class="card"><h3>模型 / 价格</h3><table><tr><th>厂商</th><th>模型</th><th>状态</th><th class="right">输入价/1M</th><th class="right">输出价/1M</th></tr>
       ${list.map(m=>`<tr><td>${providerName(m.providerId)}</td><td class="mono">${esc(m.modelName)}</td><td>${statusBadge(m.status)}</td><td class="right mono">${m.inputPriceMicro?usd(m.inputPriceMicro):'<span class="muted">未定价</span>'}</td><td class="right mono">${m.outputPriceMicro?usd(m.outputPriceMicro):(m.capability==='embedding'?'-':'<span class="muted">未定价</span>')}</td></tr>`).join('')}
     </table><div class="note small" style="margin-top:12px">拉取(model.sync)、定价(price.manage)详见「四、核心流程」章节，可在那里进行完整操作。</div></div>`;
@@ -2409,7 +2409,7 @@ function aConfig(el){
 
 /* ============ 模块九：V1 用量额度控制（可控超额） ============ */
 section({id:'quota', group:'九、额度控制', icon:'🛡️', title:'V1 用量额度控制（可控超额）',
-  sub:'不做代理网关、API 仍走原厂商；用「速率限制 + 额度切片 + 高频拉取自动止损」把超额收敛到可控小额（非严格 0）',
+  sub:'不做代理转发、API 仍走原厂商；用「速率限制 + 额度切片 + 高频拉取自动止损」把超额收敛到可控小额（非严格 0）',
   render(el){
     const providers = [
       {name:'OpenAI', tier:'A', hardCap:['b-green','✅ 组织/项目月度硬上限'], rate:['b-green','✅ 项目级'], latency:'硬限近实时阻断 / 用量T+1', gate:'厂商硬上限(=剩余额度) + 平台自动吊销双保险', safe:'90%', tranche:'$100–200', poll:'15–30 min', note:'硬限有少量传播延迟→可能略溢出；粒度仅到 org/project，需「一用户一 project/子组织」才能精确到用户，否则退化为共享上限'},
@@ -2426,7 +2426,8 @@ section({id:'quota', group:'九、额度控制', icon:'🛡️', title:'V1 用�
     el.innerHTML = `
     <div class="card">
       <h3>目标与承诺（SLO）</h3>
-      <p>架构<strong>不变</strong>：用户直连原厂商 API、一人一上游 Key、平台不在请求链路。目标是把单用户超额<strong>收敛到可预测的小额敞口</strong>，而非严格 0（要做到严格 0 需代理网关）。</p>
+      <p>架构<strong>不变</strong>：用户直连原厂商 API、一人一上游 Key、平台不在请求链路。目标是把单用户超额<strong>收敛到可预测的小额敞口</strong>，而非严格 0（要做到严格 0 需代理链路）。</p>
+      <div class="note small"><b>V1 范围</b>：只做<strong>前端（平台内）记账的金额变化</strong>（手动上分/扣减）+ <strong>API 用量拉取展示</strong>；额度与扣减均为平台内积分（balanceMicro）记账，<strong>不含在线支付、清算或任何外部交易</strong>。</div>
       <div class="flow"><span class="step">最大超额 ≈ 峰值烧钱速率 × (拉取间隔 + 厂商用量延迟 + 吊销生效时间) + 未用尽的额度切片</span></div>
     </div>
     <div class="card">
@@ -2512,11 +2513,11 @@ section({id:'quota', group:'九、额度控制', icon:'🛡️', title:'V1 用�
             <tr><td>M1</td><td>积分账本 + 多级阈值 + 自动吊销/冻结/恢复（纯监控侧，零厂商依赖即可上线）</td></tr>
             <tr><td>M2</td><td>发 Key 时下发速率限制（接厂商 Admin API，按能力矩阵）</td></tr>
             <tr><td>M3</td><td>额度切片 + Key 自动轮换</td></tr>
-            <tr><td>M4</td><td>能力矩阵配置化 + 每日 Costs API 对账催费</td></tr>
+            <tr><td>M4</td><td>能力矩阵配置化 + 每日 Costs API 对账（仅平台内记账，不涉及外部交易）</td></tr>
           </table>
         </div>
       </div>
-      <div class="note warn small"><b>残余风险（须向业务说明）</b>：本方案为<strong>可控但非零超额</strong>，敞口 = 峰值速率×反应时间 + 未用尽切片。档C厂商（阿里百炼 / DeepSeek / PixVerse / Vidu / MiniMax）敞口最大，只能靠最小切片 + 高频拉取压制；对已发生的小额超额用 Costs API 对账后催费/扣减。</div>
+      <div class="note warn small"><b>残余风险（须向业务说明）</b>：本方案为<strong>可控但非零超额</strong>，敞口 = 峰值速率×反应时间 + 未用尽切片。档C厂商（阿里百炼 / DeepSeek / PixVerse / Vidu / MiniMax）敞口最大，只能靠最小切片 + 高频拉取压制；对已发生的小额超额用 Costs API 对账后<b>在平台内记账扣减</b>（不涉及在线支付/外部交易）。</div>
     </div>`;
   }});
 
